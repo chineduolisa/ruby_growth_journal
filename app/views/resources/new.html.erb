@@ -1,0 +1,35 @@
+<h1 class="mb-4 text-center">New Resource</h1>
+
+<%# Display validation error messages if saving @resource fails %>
+<% if @resource.errors.any? %>
+  <div class="alert alert-danger" role="alert">
+    <h2 class="h6 alert-heading">
+      <%= pluralize(@resource.errors.count, "error") %> prohibited this resource from being saved:
+    </h2>
+    <ul class="mb-0">
+      <% @resource.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<%# Main form wired to ResourcesController#create via @resource %>
+<%= form_with(model: @resource) do |form| %>
+  <%# mb-3 adds bottom margin between form fields %>
+  <div class="mb-3">
+    <%= form.label :name, class: "form-label" %>
+    <%= form.text_field :name, class: "form-control" %>
+  </div>
+
+  <div class="mb-3">
+    <%= form.label :link, class: "form-label" %>
+    <%= form.text_field :link, class: "form-control" %>
+  </div>
+
+  <%# d-flex and gap-2 place the submit and back buttons side by side %>
+  <div class="d-flex gap-2 mt-4">
+    <%= form.submit "Create Resource", class: "btn btn-success flex-fill" %>
+    <%= link_to "Back to home", root_path, class: "btn btn-secondary flex-fill" %>
+  </div>
+<% end %>

@@ -1,28 +1,49 @@
 <!DOCTYPE html>
 <html>
   <head>
+    <!-- Page title shown in the browser tab -->
     <title><%= content_for(:title) || "Ruby Growth Journal" %></title>
+
+    <!-- Responsive viewport and mobile web app settings -->
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Ruby Growth Journal">
     <meta name="mobile-web-app-capable" content="yes">
+
+    <!-- Rails security tokens for forms and Content Security Policy -->
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
+    <!-- Page-specific <head> content if a view defines content_for(:head) -->
     <%= yield :head %>
 
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
+    <!-- App icons for browser tabs and mobile home screens -->
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
+    <!-- Bootstrap 5.3.9 CSS via jsDelivr CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
   </head>
 
   <body>
-    <%= yield %>
+    <!-- Shared navigation bar rendered across all pages -->
+    <%= render "shared/navbar" %>
+
+    <!-- Bootstrap container centers page content and adds top margin -->
+    <main class="container mt-4">
+      <!-- Renders the active view template (index, new, etc.) -->
+      <%= yield %>
+    </main>
+
+    <!-- Bootstrap 5.3.9 JS bundle (includes Popper for interactive components) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
   </body>
 </html>
