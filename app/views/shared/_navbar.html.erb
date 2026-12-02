@@ -1,21 +1,7 @@
-<%# Responsive Bootstrap 5.3 navigation bar %>
-<nav class="navbar navbar-expand-lg bg-dark px-3" data-bs-theme="dark">
-  <%# Brand link back to the journal home page %>
-  <%= link_to "Ruby growth journal", root_path, class: "navbar-brand" %>
-
-  <%# Mobile toggle button (uses data-bs-* attributes for Bootstrap 5) %>
-  <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#journalNavbar" aria-controls="journalNavbar" aria-expanded="false" aria-label="Toggle navigation">
-    <span class="navbar-toggler-icon"></span>
-  </button>
-
-  <div class="collapse navbar-collapse" id="journalNavbar">
-    <%# Right-aligned navigation buttons with active-page logic %>
-    <div class="ms-auto d-flex gap-2 mt-2 mt-lg-0">
-      <% home_btn_class = current_page?(root_path) ? "btn btn-primary btn-sm active" : "btn btn-outline-light btn-sm" %>
-      <% new_btn_class = current_page?(new_resource_path) ? "btn btn-primary btn-sm active" : "btn btn-outline-light btn-sm" %>
-
-      <%= link_to "Home", root_path, class: home_btn_class, "aria-current": (current_page?(root_path) ? "page" : nil) %>
-      <%= link_to "New Resource", new_resource_path, class: new_btn_class, "aria-current": (current_page?(new_resource_path) ? "page" : nil) %>
-    </div>
-  </div>
+<%# Top navigation bar: shows "The Assignment" and one "New journal entry" button on every page. %>
+<nav class="navbar bg-dark px-3" data-bs-theme="dark" aria-label="Main">
+  <%# Brand link takes the user back to the home page. %>
+  <%= link_to "The Assignment", root_path, class: "navbar-brand" %>
+  <%# Single action button to start a new entry. %>
+  <%= link_to "New journal entry", new_resource_path, class: "btn btn-outline-light btn-sm" %>
 </nav>
