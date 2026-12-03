@@ -1,7 +1,16 @@
-<%# Top navigation bar: shows "The Assignment" and one "New journal entry" button on every page. %>
-<nav class="navbar bg-dark px-3" data-bs-theme="dark" aria-label="Main">
-  <%# Brand link takes the user back to the home page. %>
-  <%= link_to "The Assignment", root_path, class: "navbar-brand" %>
-  <%# Single action button to start a new entry. %>
-  <%= link_to "New journal entry", new_resource_path, class: "btn btn-outline-light btn-sm" %>
+<%# Top bar: logo button on the left, new entry button on the right %>
+<nav class="top-bar" aria-label="Main">
+  <div class="container d-flex justify-content-between align-items-center">
+
+
+    <%# Logo button: takes you to the home page %>
+    <%= link_to root_path, class: "logo-button", aria: { label: "The Assignment, go to home page" } do %>
+      <%= image_tag "/icon.svg", alt: "", width: 44, height: 44, class: "logo" %>
+      <span>The Assignment</span>
+    <% end %>
+
+
+    <%# Gold button to write a new entry %>
+    <%= link_to "New journal entry", new_resource_path, class: "btn gold-button" %>
+  </div>
 </nav>
