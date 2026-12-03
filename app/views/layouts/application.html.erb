@@ -47,6 +47,10 @@
 
     <%# Each page's content goes here %>
     <main id="main-content" class="container mt-4" tabindex="-1">
+     <%# Green message after saving, editing or deleting %>
+      <% if notice %>
+        <div class="success-box" role="status"><%= notice %></div>
+      <% end %>
       <%= yield %>
     </main>
 
