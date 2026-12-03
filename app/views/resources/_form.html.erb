@@ -23,6 +23,17 @@
             aria: { describedby: "name-hint" } %>
     </div>
 
+      <%# Life area dropdown (required) %>
+    <div class="mb-3">
+      <%= form.label :assignment, class: "form-label fw-bold" %>
+      <p id="assignment-hint" class="hint mb-1">Which part of your life was this about?</p>
+      <%= form.select :assignment,
+            Resource::ASSIGNMENTS,
+            { prompt: "Choose a life area" },
+            class: "form-select #{'is-invalid' if resource.errors[:assignment].any?}",
+            aria: { describedby: "assignment-hint" } %>
+    </div>
+
      <%# "What happened today?" box (optional) %>
     <div class="mb-3">
       <%= form.label :reflection, class: "form-label fw-bold" %>

@@ -164,3 +164,17 @@ textarea:focus-visible,
   margin-bottom: 1.5rem;
   font-weight: 700;
 }
+
+/* ===== LIFE AREA TAGS (dark text on light colour: all pass contrast) ===== */
+.tag {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;     /* pill shape */
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.tag-family-and-friends { background: #FDE7E9; color: #8A1C2B; }
+.tag-wellbeing          { background: #E6F0FA; color: #0B4A7A; }
+.tag-health             { background: #E3F4EA; color: #0B5D33; }
+.tag-money              { background: #FFF2CC; color: #6B4E00; }
+.tag-work               { background: #EEE8F8; color: #4B2C82; }
