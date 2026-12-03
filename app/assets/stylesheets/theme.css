@@ -178,3 +178,106 @@ textarea:focus-visible,
 .tag-health             { background: #E3F4EA; color: #0B5D33; }
 .tag-money              { background: #FFF2CC; color: #6B4E00; }
 .tag-work               { background: #EEE8F8; color: #4B2C82; }
+
+/* ===== PURPOSE COMPASS ===== */
+.compass {
+  --size: min(460px, 90vw);         /* how big the compass is (shrinks on phones) */
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  margin: 1rem auto;
+}
+
+
+/* Teal circle with a gold ring, like the logo */
+.compass-ring {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: calc(var(--size) * 0.42);
+  height: calc(var(--size) * 0.42);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--teal);
+  border: calc(var(--size) * 0.025) solid var(--gold);
+}
+
+
+/* The needle: the gold half points to the focus area */
+.compass-needle {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: calc(var(--size) * 0.06);
+  height: calc(var(--size) * 0.34);
+  background: linear-gradient(var(--gold) 50%, #FFFFFF 50%);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);   /* diamond shape */
+  transform: translate(-50%, -50%) rotate(var(--needle));
+  animation: needle-spin 1.6s ease-out;                    /* spins, then settles */
+}
+
+
+@keyframes needle-spin {
+  from { transform: translate(-50%, -50%) rotate(calc(var(--needle) - 720deg)); }
+  to   { transform: translate(-50%, -50%) rotate(var(--needle)); }
+}
+
+
+/* People who switch on "reduce motion" get no spin (accessibility) */
+@media (prefers-reduced-motion: reduce) {
+  .compass-needle { animation: none; }
+}
+
+
+/* The bubbles sit in a circle around the ring */
+.compass-bubbles { list-style: none; margin: 0; padding: 0; }
+
+
+.bubble {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: calc(var(--size) * 0.26);
+  height: calc(var(--size) * 0.26);
+  /* turn to the bubble's angle, move outwards, then turn back upright */
+  transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(var(--size) * -0.37)) rotate(calc(-1 * var(--a)));
+}
+
+
+.bubble a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 3px solid var(--teal);
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  padding: 0.4rem;
+  line-height: 1.2;
+}
+
+
+.bubble a:hover { background: var(--paper); }
+.bubble-name  { font-weight: 700; color: var(--teal); font-size: clamp(0.7rem, 2.6vw, 0.95rem); }
+.bubble-count { font-size: clamp(0.65rem, 2.2vw, 0.85rem); }
+
+
+/* North = New entry (gold) */
+.bubble-north a { background: var(--gold); border-color: var(--gold); }
+.bubble-north a:hover { background: var(--gold-light); }
+.bubble-north .bubble-name { color: var(--teal-dark); }
+
+
+/* 0 entries this week = Needs attention (dashed, grey) */
+.bubble-empty a { border-style: dashed; border-color: var(--grey); background: var(--paper); }
+.bubble-empty .bubble-name { color: var(--grey); }
+
+
+/* The area the needle points to: thicker, darker border */
+.bubble-focus a { border-width: 6px; border-color: var(--teal-dark); }
+
+
+/* The balance meter */
+.balance-bar { background: var(--teal); }

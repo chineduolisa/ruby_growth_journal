@@ -1,0 +1,55 @@
+<%# Where each life area sits around the compass (degrees clockwise from North) %>
+<% angles = { "Family and friends" => 60, "Wellbeing" => 120, "Health" => 180, "Money" => 240, "Work" => 300 } %>
+<%# How many of the 5 areas got at least 1 entry this week %>
+<% visited = compass.count { |_area, count| count > 0 } %>
+
+
+<section class="white-box mb-4" aria-labelledby="compass-heading">
+  <h2 id="compass-heading" class="h4 mb-1">Your Purpose Compass</h2>
+  <p class="hint">This week. The needle points to the part of your life that needs the most attention.</p>
+
+
+  <div class="compass" style="--needle: <%= angles[focus] %>deg;">
+    <%# Ring and needle are pictures only, so screen readers skip them %>
+    <div class="compass-ring" aria-hidden="true"></div>
+    <div class="compass-needle" aria-hidden="true"></div>
+
+
+    <%# The bubbles are real links, read out as a list %>
+    <ul class="compass-bubbles" aria-label="Life areas this week">
+      <%# North is always "New entry" %>
+      <li class="bubble bubble-north" style="--a: 0deg;">
+        <%= link_to new_resource_path do %>
+          <span class="bubble-name">New entry</span>
+          <span class="bubble-count">North</span>
+        <% end %>
+      </li>
+
+
+      <%# One bubble per life area %>
+      <% compass.each do |area, count| %>
+        <li class="bubble <%= 'bubble-empty' if count.zero? %> <%= 'bubble-focus' if area == focus %>" style="--a: <%= angles[area] %>deg;">
+          <%= link_to root_path(area: area, anchor: "entries") do %>
+            <span class="bubble-name"><%= area %></span>
+            <span class="bubble-count"><%= count.zero? ? "Needs attention" : pluralize(count, "entry") %></span>
+            <% if area == focus %><span class="visually-hidden"> (the needle points here)</span><% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+
+
+  <%# Simple meter: how balanced the week is %>
+  <p class="fw-bold mb-1 mt-3">Balance this week: <%= visited %> of 5 life areas</p>
+  <div class="progress" role="progressbar" aria-label="Balance this week"
+       aria-valuenow="<%= visited %>" aria-valuemin="0" aria-valuemax="5">
+    <div class="progress-bar balance-bar" style="width: <%= visited * 20 %>%"></div>
+  </div>
+
+
+  <p class="mt-3 mb-0">
+    The needle points to <strong><%= focus %></strong>.
+    <%= link_to "Write a #{focus} entry", new_resource_path(area: focus) %>
+  </p>
+</section>

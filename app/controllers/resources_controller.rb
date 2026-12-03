@@ -3,9 +3,20 @@ class ResourcesController < ApplicationController
   before_action :set_resource, only: [:show, :edit, :update, :destroy]
 
 
-  # Home page: all entries, newest first.
+  # Home page: the compass, plus entries (newest first).
   def index
+    @compass = Resource.compass
+    @focus   = Resource.needs_most_attention(@compass)
+
+
     @resources = Resource.order(created_at: :desc)
+
+
+    # If a life area bubble was clicked, only show that area's entries.
+    if Resource::ASSIGNMENTS.include?(params[:area])
+      @area = params[:area]
+      @resources = @resources.where(assignment: @area)
+    end
   end
 
 
@@ -14,9 +25,9 @@ class ResourcesController < ApplicationController
   end
 
 
-  # New entry page: an empty entry for the form.
+  # New entry page. If coming from a life area, that area is already picked.
   def new
-    @resource = Resource.new
+    @resource = Resource.new(assignment: params[:area])
   end
 
 

@@ -9,17 +9,27 @@
 </div>
 
 
-<% if @resources.empty? %>
-  <%# Shown only when there are no entries yet %>
-  <div class="white-box text-center">
-    <h2 class="h4">Start your first journal entry</h2>
-    <p>Write about today and see where your focus is going.</p>
-    <%= link_to "Write your first entry", new_resource_path, class: "btn gold-button" %>
+<%# The Purpose Compass (in _compass.html.erb) %>
+<%= render "compass", compass: @compass, focus: @focus %>
+
+
+<div class="white-box" id="entries">
+  <%# Heading changes when a life area bubble was clicked %>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="h4 mb-0"><%= @area ? "#{@area} entries" : "Recent entries" %></h2>
+    <% if @area %>
+      <div class="d-flex gap-2">
+        <%= link_to "Write a #{@area} entry", new_resource_path(area: @area), class: "btn gold-button btn-sm" %>
+        <%= link_to "Show all entries", root_path(anchor: "entries"), class: "btn btn-outline-secondary btn-sm" %>
+      </div>
+    <% end %>
   </div>
-<% else %>
-  <%# All entries, inside a white box %>
-  <div class="white-box">
-    <h2 class="h4 mb-3">Recent entries</h2>
+
+
+  <% if @resources.empty? %>
+    <%# Nothing to show yet %>
+    <p class="mb-0">No entries here yet. <%= link_to "Write one now", new_resource_path(area: @area) %>.</p>
+  <% else %>
     <div class="table-responsive">
       <table class="table align-middle mb-0">
         <thead>
@@ -47,15 +57,12 @@
                   <span class="hint">None</span>
                 <% end %>
               </td>
-              <%# Date the entry was written, e.g. 3 Dec 2026 %>
               <td><%= resource.created_at.strftime("%-d %b %Y") %></td>
-                        <td class="text-end">
+              <td class="text-end">
                 <div class="d-flex gap-2 justify-content-end">
-                  <%# Edit button %>
                   <%= link_to "Edit", edit_resource_path(resource),
                         class: "btn btn-outline-secondary btn-sm",
                         aria: { label: "Edit #{resource.name}" } %>
-                  <%# Delete button: asks "Are you sure?" first %>
                   <%= button_to "Delete", resource,
                         method: :delete,
                         class: "btn btn-outline-danger btn-sm",
@@ -68,5 +75,5 @@
         </tbody>
       </table>
     </div>
-  </div>
-<% end %>
+  <% end %>
+</div>
