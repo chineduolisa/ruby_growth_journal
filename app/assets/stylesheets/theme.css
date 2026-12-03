@@ -152,3 +152,6 @@ textarea:focus-visible,
   font-style: italic;
   margin: 0;
 }
+
+/* ===== SMALL GREY HELPER TEXT (passes contrast) ===== */
+.hint { color: var(--grey); }

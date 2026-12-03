@@ -1,39 +1,63 @@
-<h1 class="mb-4 text-center">Ruby Growth Journal</h1>
+<%# Name shown in the browser tab %>
+<% content_for :title, "My journal – The Assignment" %>
 
-<div class="mb-3 text-end">
-  <%= link_to "New Resource", new_resource_path, class: "btn btn-primary btn-sm" %>
+
+<%# Page heading and welcome line %>
+<div class="mb-4">
+  <h1>My journal</h1>
+  <p class="hint mb-0">Every entry is a step in your assignment.</p>
 </div>
 
-<%# table-responsive allows horizontal scrolling on narrow screens %>
-<div class="table-responsive">
-  <table class="table table-hover align-middle">
-    <thead>
-      <tr>
-        <th scope="col">Name</th>
-        <th scope="col">Link</th>
-        <th scope="col" class="text-end">Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @resources.each do |resource| %>
-        <tr>
-          <td><%= resource.name %></td>
-          <td>
-            <% if resource.link.present? %>
-              <%= link_to resource.link, resource.link, target: "_blank", rel: "noopener" %>
-            <% else %>
-              <span class="text-muted">No link</span>
-            <% end %>
-          </td>
-          <td class="text-end">
-            <%= button_to "Delete",
-                          resource,
-                          method: :delete,
-                          class: "btn btn-danger btn-sm",
-                          form: { data: { turbo_confirm: "Are you sure you want to delete this Resource?" } } %>
-          </td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-</div>
+
+<% if @resources.empty? %>
+  <%# Shown only when there are no entries yet %>
+  <div class="white-box text-center">
+    <h2 class="h4">Start your first journal entry</h2>
+    <p>Write about today and see where your focus is going.</p>
+    <%= link_to "Write your first entry", new_resource_path, class: "btn gold-button" %>
+  </div>
+<% else %>
+  <%# All entries, inside a white box %>
+  <div class="white-box">
+    <h2 class="h4 mb-3">Recent entries</h2>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Title</th>
+            <th scope="col">Proof link</th>
+            <th scope="col">Date</th>
+            <th scope="col" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @resources.each do |resource| %>
+            <tr>
+              <td><%= resource.name %></td>
+              <td>
+                <%# Only show the link if it is a safe web address %>
+                <% if resource.link.to_s.start_with?("http://", "https://") %>
+                  <%= link_to resource.link, target: "_blank", rel: "noopener" do %>
+                    Open link<span class="visually-hidden"> (opens in a new tab)</span>
+                  <% end %>
+                <% else %>
+                  <span class="hint">None</span>
+                <% end %>
+              </td>
+              <%# Date the entry was written, e.g. 3 Dec 2026 %>
+              <td><%= resource.created_at.strftime("%-d %b %Y") %></td>
+              <td class="text-end">
+                <%# Delete button: asks "Are you sure?" first %>
+                <%= button_to "Delete", resource,
+                      method: :delete,
+                      class: "btn btn-outline-danger btn-sm",
+                      aria: { label: "Delete #{resource.name}" },
+                      form: { data: { turbo_confirm: "Delete \"#{resource.name}\"? This can't be undone." } } %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% end %>

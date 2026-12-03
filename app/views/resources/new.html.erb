@@ -1,35 +1,52 @@
-<h1 class="mb-4 text-center">New Resource</h1>
+<%# Name shown in the browser tab %>
+<% content_for :title, "New journal entry – The Assignment" %>
 
-<%# Display validation error messages if saving @resource fails %>
-<% if @resource.errors.any? %>
-  <div class="alert alert-danger" role="alert">
-    <h2 class="h6 alert-heading">
-      <%= pluralize(@resource.errors.count, "error") %> prohibited this resource from being saved:
-    </h2>
-    <ul class="mb-0">
-      <% @resource.errors.full_messages.each do |message| %>
-        <li><%= message %></li>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h1 class="mb-3">New journal entry</h1>
+
+
+    <%# GOV.UK-style error box: only shows when saving failed %>
+    <% if @resource.errors.any? %>
+      <div class="error-box" role="alert">
+        <h2>There is a problem</h2>
+        <ul class="mb-0">
+          <% @resource.errors.each do |error| %>
+            <%# Each message links to the box that needs fixing %>
+            <li><%= link_to error.full_message, "#resource_#{error.attribute}" %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+
+    <div class="white-box">
+      <%= form_with(model: @resource) do |form| %>
+        <%# Title box (required) %>
+        <div class="mb-3">
+          <%= form.label :name, class: "form-label fw-bold" %>
+          <p id="name-hint" class="hint mb-1">Give today a short name, like "Finished my first Rails feature".</p>
+          <%= form.text_field :name,
+                class: "form-control #{'is-invalid' if @resource.errors[:name].any?}",
+                aria: { describedby: "name-hint" } %>
+        </div>
+
+
+        <%# Proof link box (optional) %>
+        <div class="mb-4">
+          <%= form.label :link, "Proof link (optional)", class: "form-label fw-bold" %>
+          <p id="link-hint" class="hint mb-1">A web address that shows what you did. It must start with https://</p>
+          <%= form.url_field :link, class: "form-control", aria: { describedby: "link-hint" } %>
+        </div>
+
+
+        <%# Save and Cancel buttons %>
+        <div class="d-flex gap-2">
+          <%= form.submit "Save entry", class: "btn teal-button" %>
+          <%= link_to "Cancel", root_path, class: "btn btn-outline-secondary" %>
+        </div>
       <% end %>
-    </ul>
+    </div>
   </div>
-<% end %>
-
-<%# Main form wired to ResourcesController#create via @resource %>
-<%= form_with(model: @resource) do |form| %>
-  <%# mb-3 adds bottom margin between form fields %>
-  <div class="mb-3">
-    <%= form.label :name, class: "form-label" %>
-    <%= form.text_field :name, class: "form-control" %>
-  </div>
-
-  <div class="mb-3">
-    <%= form.label :link, class: "form-label" %>
-    <%= form.text_field :link, class: "form-control" %>
-  </div>
-
-  <%# d-flex and gap-2 place the submit and back buttons side by side %>
-  <div class="d-flex gap-2 mt-4">
-    <%= form.submit "Create Resource", class: "btn btn-success flex-fill" %>
-    <%= link_to "Back to home", root_path, class: "btn btn-secondary flex-fill" %>
-  </div>
-<% end %>
+</div>

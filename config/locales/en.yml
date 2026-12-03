@@ -1,6 +1,8 @@
 en:
   activerecord:
+    models:
+      resource: "journal entry"     # users see "journal entry", not "resource"
     attributes:
       resource:
-        # Shows "Title" instead of "Name" on forms and error messages.
-        name: "Title"
+        name: "Title"               # the name column is called "Title" on screen
+        link: "Proof link"          # the link column is called "Proof link"
