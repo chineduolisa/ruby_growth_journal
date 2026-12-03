@@ -11,5 +11,6 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   root "resources#index"
-  resources :resources, only: [:index, :new, :create, :destroy]
+    # All the journal pages: list, view one, new, save, edit, update, delete.
+    resources :resources, only: [:index, :show, :new, :create, :edit, :update, :destroy]
 end
