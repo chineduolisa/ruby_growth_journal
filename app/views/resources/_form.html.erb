@@ -23,6 +23,12 @@
             aria: { describedby: "name-hint" } %>
     </div>
 
+     <%# "What happened today?" box (optional) %>
+    <div class="mb-3">
+      <%= form.label :reflection, class: "form-label fw-bold" %>
+      <p id="reflection-hint" class="hint mb-1">A few lines about your day: what you did and how it moved you forward.</p>
+      <%= form.text_area :reflection, rows: 5, class: "form-control", aria: { describedby: "reflection-hint" } %>
+    </div>
 
     <%# Proof link box (optional) %>
     <div class="mb-4">

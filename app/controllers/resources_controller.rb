@@ -66,6 +66,6 @@ class ResourcesController < ApplicationController
 
   # Only allow these fields from the form, for safety.
   def resource_params
-    params.require(:resource).permit(:name, :link)
+    params.require(:resource).permit(:name, :link, :reflection)
   end
 end
