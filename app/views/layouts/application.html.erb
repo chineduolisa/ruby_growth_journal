@@ -1,49 +1,66 @@
 <!DOCTYPE html>
-<html>
+<%# lang="en" tells screen readers the page is in English %>
+<html lang="en">
   <head>
-    <!-- Page title shown in the browser tab -->
-    <title><%= content_for(:title) || "Ruby Growth Journal" %></title>
+    <%# Name in the browser tab %>
+    <title><%= content_for(:title) || "The Assignment" %></title>
 
-    <!-- Responsive viewport and mobile web app settings -->
+
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Ruby Growth Journal">
+    <meta name="application-name" content="The Assignment">
     <meta name="mobile-web-app-capable" content="yes">
 
-    <!-- Rails security tokens for forms and Content Security Policy -->
+
+    <%# Security tokens that keep forms safe %>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
-    <!-- Page-specific <head> content if a view defines content_for(:head) -->
+
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
-    <!-- App icons for browser tabs and mobile home screens -->
+    <%# My logo in the browser tab and on phones %>
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <!-- Bootstrap 5.3.9 CSS via jsDelivr CDN -->
+
+    <%# Bootstrap, loaded ONCE %>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
+
+    <%# My design (theme.css), after Bootstrap so mine wins %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
+
   <body>
-    <!-- Shared navigation bar rendered across all pages -->
+    <%# Hidden until you press Tab: jumps past the navbar %>
+    <a href="#main-content" class="visually-hidden-focusable skip-link">Skip to main content</a>
+
+
+    <%# Navbar on every page %>
     <%= render "shared/navbar" %>
 
-    <!-- Bootstrap container centers page content and adds top margin -->
-    <main class="container mt-4">
-      <!-- Renders the active view template (index, new, etc.) -->
+
+    <%# Each page's content goes here %>
+    <main id="main-content" class="container mt-4" tabindex="-1">
       <%= yield %>
     </main>
 
-    <!-- Bootstrap 5.3.9 JS bundle (includes Popper for interactive components) -->
+
+    <%# Footer with my message %>
+    <footer class="bottom-bar">
+      <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+        <p class="quote">"Every person has an assignment attached to their life."</p>
+        <p class="mb-0">The Assignment · built by Chinz</p>
+      </div>
+    </footer>
+
+
+    <%# Bootstrap's JavaScript %>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
   </body>
 </html>
