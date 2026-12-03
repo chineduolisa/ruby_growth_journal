@@ -1,7 +1,7 @@
 class ResourcesController < ApplicationController
   # Home page: get all journal entries to show in the list.
   def index
-    @resources = Resource.all
+     @resources = Resource.order(created_at: :desc)
   end
 
 
