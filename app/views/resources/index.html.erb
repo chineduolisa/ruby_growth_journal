@@ -33,7 +33,8 @@
         <tbody>
           <% @resources.each do |resource| %>
             <tr>
-              <td><%= resource.name %></td>
+              <%# Title links to the entry's own page %>
+              <td><%= link_to resource.name, resource %></td>
               <td>
                 <%# Only show the link if it is a safe web address %>
                 <% if resource.link.to_s.start_with?("http://", "https://") %>
@@ -46,13 +47,19 @@
               </td>
               <%# Date the entry was written, e.g. 3 Dec 2026 %>
               <td><%= resource.created_at.strftime("%-d %b %Y") %></td>
-              <td class="text-end">
-                <%# Delete button: asks "Are you sure?" first %>
-                <%= button_to "Delete", resource,
-                      method: :delete,
-                      class: "btn btn-outline-danger btn-sm",
-                      aria: { label: "Delete #{resource.name}" },
-                      form: { data: { turbo_confirm: "Delete \"#{resource.name}\"? This can't be undone." } } %>
+                        <td class="text-end">
+                <div class="d-flex gap-2 justify-content-end">
+                  <%# Edit button %>
+                  <%= link_to "Edit", edit_resource_path(resource),
+                        class: "btn btn-outline-secondary btn-sm",
+                        aria: { label: "Edit #{resource.name}" } %>
+                  <%# Delete button: asks "Are you sure?" first %>
+                  <%= button_to "Delete", resource,
+                        method: :delete,
+                        class: "btn btn-outline-danger btn-sm",
+                        aria: { label: "Delete #{resource.name}" },
+                        form: { data: { turbo_confirm: "Delete \"#{resource.name}\"? This can't be undone." } } %>
+                </div>
               </td>
             </tr>
           <% end %>

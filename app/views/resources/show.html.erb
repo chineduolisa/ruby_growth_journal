@@ -1,0 +1,36 @@
+<% content_for :title, "#{@resource.name} – The Assignment" %>
+
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <%= link_to "Back to my journal", root_path, class: "d-inline-block mb-3" %>
+
+
+    <div class="white-box">
+      <%# When it was written %>
+      <p class="hint mb-1">Written on <%= @resource.created_at.strftime("%-d %B %Y") %></p>
+      <h1 class="mb-3"><%= @resource.name %></h1>
+
+
+      <%# Proof link, only if it is a safe web address %>
+      <% if @resource.link.to_s.start_with?("http://", "https://") %>
+        <p>
+          <strong>Proof link:</strong>
+          <%= link_to @resource.link, target: "_blank", rel: "noopener" do %>
+            Open link<span class="visually-hidden"> (opens in a new tab)</span>
+          <% end %>
+        </p>
+      <% end %>
+
+
+      <%# Edit and Delete buttons %>
+      <div class="d-flex gap-2 mt-4">
+        <%= link_to "Edit entry", edit_resource_path(@resource), class: "btn teal-button" %>
+        <%= button_to "Delete entry", @resource,
+              method: :delete,
+              class: "btn btn-outline-danger",
+              form: { data: { turbo_confirm: "Delete \"#{@resource.name}\"? This can't be undone." } } %>
+      </div>
+    </div>
+  </div>
+</div>

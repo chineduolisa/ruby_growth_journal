@@ -1,0 +1,41 @@
+<%# GOV.UK-style error box: only shows when saving failed %>
+<% if resource.errors.any? %>
+  <div class="error-box" role="alert">
+    <h2>There is a problem</h2>
+    <ul class="mb-0">
+      <% resource.errors.each do |error| %>
+        <%# Each message links to the box that needs fixing %>
+        <li><%= link_to error.full_message, "#resource_#{error.attribute}" %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+
+<div class="white-box">
+  <%= form_with(model: resource) do |form| %>
+    <%# Title box (required) %>
+    <div class="mb-3">
+      <%= form.label :name, class: "form-label fw-bold" %>
+      <p id="name-hint" class="hint mb-1">Give today a short name, like "Finished my first Rails feature".</p>
+      <%= form.text_field :name,
+            class: "form-control #{'is-invalid' if resource.errors[:name].any?}",
+            aria: { describedby: "name-hint" } %>
+    </div>
+
+
+    <%# Proof link box (optional) %>
+    <div class="mb-4">
+      <%= form.label :link, "Proof link (optional)", class: "form-label fw-bold" %>
+      <p id="link-hint" class="hint mb-1">A web address that shows what you did. It must start with https://</p>
+      <%= form.url_field :link, class: "form-control", aria: { describedby: "link-hint" } %>
+    </div>
+
+
+    <%# Save and Cancel buttons %>
+    <div class="d-flex gap-2">
+      <%= form.submit "Save entry", class: "btn teal-button" %>
+      <%= link_to "Cancel", root_path, class: "btn btn-outline-secondary" %>
+    </div>
+  <% end %>
+</div>
