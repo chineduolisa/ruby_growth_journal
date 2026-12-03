@@ -6,3 +6,5 @@ en:
       resource:
         name: "Title"               # the name column is called "Title" on screen
         link: "Proof link"          # the link column is called "Proof link"
+        reflection: "What happened today?"
+        assignment: "Life area"
