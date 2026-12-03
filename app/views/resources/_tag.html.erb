@@ -1,0 +1,7 @@
+<%# A coloured label showing the entry's life area %>
+<% if area.present? %>
+  <span class="tag tag-<%= area.parameterize %>"><%= area %></span>
+<% else %>
+  <%# Older entries made before tags existed %>
+  <span class="hint">Not set</span>
+<% end %>

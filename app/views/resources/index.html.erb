@@ -25,6 +25,7 @@
         <thead>
           <tr>
             <th scope="col">Title</th>
+            <th scope="col">Life area</th>
             <th scope="col">Proof link</th>
             <th scope="col">Date</th>
             <th scope="col" class="text-end">Actions</th>
@@ -35,6 +36,7 @@
             <tr>
               <%# Title links to the entry's own page %>
               <td><%= link_to resource.name, resource %></td>
+              <td><%= render "tag", area: resource.assignment %></td>
               <td>
                 <%# Only show the link if it is a safe web address %>
                 <% if resource.link.to_s.start_with?("http://", "https://") %>
