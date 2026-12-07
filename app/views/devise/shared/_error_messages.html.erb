@@ -1,0 +1,11 @@
+<%# VIEW – "There is a problem" box for login and sign-up forms (matches the journal form) %>
+<% if resource.errors.any? %>
+  <div class="error-box" role="alert">
+    <h2>There is a problem</h2>
+    <ul class="mb-0">
+      <% resource.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

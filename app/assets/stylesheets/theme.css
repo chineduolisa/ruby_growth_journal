@@ -344,3 +344,6 @@ textarea:focus-visible,
 
 /* Lists of entry cards (area pages + Dash Diary) */
 .entry-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
+
+/* ===== "Hello, [name]" in the top bar (white on teal passes contrast) ===== */
+.hello-user { color: #FFFFFF; font-weight: 700; }

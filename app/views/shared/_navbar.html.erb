@@ -1,16 +1,31 @@
-<%# Top bar: logo button on the left, new entry button on the right %>
-<nav class="top-bar" aria-label="Main">
-  <div class="container d-flex justify-content-between align-items-center">
-
-
-    <%# Logo button: takes you to the home page %>
-    <%= link_to root_path, class: "logo-button", aria: { label: "The Assignment, go to home page" } do %>
-      <%= image_tag "/icon.svg", alt: "", width: 44, height: 44, class: "logo" %>
+<%# VIEW – top bar: logo (takes you home), my message, and the account buttons %>
+<header class="top-bar">
+  <div class="container d-flex justify-content-between align-items-center gap-3">
+    <%# Logo + app name = home button %>
+    <%= link_to root_path, class: "logo-button" do %>
+      <%= image_tag "/logo.svg", alt: "", width: 44, height: 44, class: "logo" %>
       <span>The Assignment</span>
     <% end %>
 
 
-    <%# Gold button to write a new entry %>
-    <%= link_to "New journal entry", new_resource_path, class: "btn gold-button" %>
+    <%# My message (big screens) %>
+    <p class="top-quote mb-0 d-none d-lg-block">"Every person has an assignment attached to their life."</p>
+
+
+    <%# Only when logged in: Hello, name + New entry + Log out %>
+    <% if user_signed_in? %>
+      <div class="d-flex align-items-center gap-3">
+        <span class="hello-user">Hello, <%= current_user.name %></span>
+        <%= link_to "New journal entry", new_resource_path, class: "btn gold-button" %>
+        <%= button_to "Log out", destroy_user_session_path, method: :delete,
+                      class: "btn btn-outline-light btn-sm", form: { class: "m-0" } %>
+      </div>
+    <% end %>
   </div>
-</nav>
+
+
+  <%# My message (small screens: underneath) %>
+  <div class="container d-lg-none">
+    <p class="top-quote mb-0 mt-2">"Every person has an assignment attached to their life."</p>
+  </div>
+</header>
