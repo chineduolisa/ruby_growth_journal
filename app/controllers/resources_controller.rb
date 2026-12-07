@@ -9,12 +9,12 @@ class ResourcesController < ApplicationController
     redirect_to root_path, alert: "That journal entry doesn't exist."
   end
 
-
-  # Home: the compass + life area bubbles (my entries only)
+# Home: the compass + life area bubbles (my entries, my chosen areas only)
   def index
-    @compass   = my_entries.compass
+    areas      = current_user.my_areas
+    @compass   = my_entries.compass.slice(*areas)
     @attention = Resource.needs_attention(@compass)
-    @totals    = my_entries.totals
+    @totals    = my_entries.totals.slice(*areas)
   end
 
 

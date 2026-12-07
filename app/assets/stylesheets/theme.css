@@ -496,3 +496,7 @@ textarea:focus-visible,
   min-width: 0;              /* lets the title shrink next to the date */
   flex: 1 1 auto;            /* title takes the space, date stays tidy */
 }
+
+/* ===== FOCAL POINT: gold ring with a dark edge, plus "★ Focal point" text (so not colour alone) ===== */
+.bubble.bubble-focal a { box-shadow: 0 0 0 4px var(--gold), 0 0 0 7px var(--teal-dark); }
+.focal-line { font-weight: 600; }
