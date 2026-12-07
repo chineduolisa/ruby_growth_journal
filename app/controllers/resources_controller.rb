@@ -1,22 +1,31 @@
+# CONTROLLER – decides what happens on each journal page
 class ResourcesController < ApplicationController
   # Before view, edit, update or delete: find the entry first.
   before_action :set_resource, only: [:show, :edit, :update, :destroy]
 
 
-  # Home page: the compass, plus entries (newest first).
+  # Home page: the compass + the life area bubbles.
   def index
-    @compass = Resource.compass
-    @focus   = Resource.needs_most_attention(@compass)
+    @compass   = Resource.compass
+    @attention = Resource.needs_attention(@compass)   # all areas tied on the lowest count
+    @totals    = Resource.totals
+  end
 
 
+  # One life area's page, e.g. /areas/health
+  def area
+    @area = Resource.area_from_slug(params[:slug])
+    # Unknown area in the web address? Go home.
+    return redirect_to(root_path, notice: "That life area doesn't exist") unless @area
+
+
+    @resources = Resource.where(assignment: @area).order(created_at: :desc)
+  end
+
+
+  # Dash Diary: every entry, newest first.
+  def diary
     @resources = Resource.order(created_at: :desc)
-
-
-    # If a life area bubble was clicked, only show that area's entries.
-    if Resource::ASSIGNMENTS.include?(params[:area])
-      @area = params[:area]
-      @resources = @resources.where(assignment: @area)
-    end
   end
 
 

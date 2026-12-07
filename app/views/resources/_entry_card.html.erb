@@ -1,0 +1,11 @@
+<%# VIEW – one entry as a card (used on area pages and the Dash Diary) %>
+<li class="white-box">
+  <div class="d-flex justify-content-between flex-wrap gap-2">
+    <h2 class="h5 mb-1"><%= link_to resource.name, resource %></h2>
+    <span class="hint"><%= resource.created_at.strftime("%-d %b %Y") %></span>
+  </div>
+  <%= render "tag", area: resource.assignment %>
+  <% if resource.reflection.present? %>
+    <p class="mt-2 mb-0"><%= truncate(resource.reflection, length: 160) %></p>
+  <% end %>
+</li>

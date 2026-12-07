@@ -1,23 +1,27 @@
-<%# Where each life area sits around the compass (degrees clockwise from North) %>
-<% angles = { "Family and friends" => 60, "Wellbeing" => 120, "Health" => 180, "Money" => 240, "Work" => 300 } %>
-<%# How many of the 5 areas got at least 1 entry this week %>
+<%# VIEW – the Purpose Compass (this week) %>
+<% focus   = attention.first %>
 <% visited = compass.count { |_area, count| count > 0 } %>
 
 
 <section class="white-box mb-4" aria-labelledby="compass-heading">
-  <h2 id="compass-heading" class="h4 mb-1">Your Purpose Compass</h2>
-  <p class="hint">This week. The needle points to the part of your life that needs the most attention.</p>
+  <%# Heading on the left, Dash Diary button on the right (separate from the compass) %>
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+      <h2 id="compass-heading" class="h4 mb-1">Your Purpose Compass</h2>
+      <p class="hint mb-0">This week. Dashed bubbles need the most attention.</p>
+    </div>
+    <%= link_to "Dash Diary", dash_diary_path, class: "btn btn-outline-secondary btn-sm" %>
+  </div>
 
 
-  <div class="compass" style="--needle: <%= angles[focus] %>deg;">
-    <%# Ring and needle are pictures only, so screen readers skip them %>
+  <div class="compass" style="--needle: <%= Resource::COMPASS_ANGLES[focus] %>deg;">
+    <%# Pictures only, so screen readers skip them %>
     <div class="compass-ring" aria-hidden="true"></div>
     <div class="compass-needle" aria-hidden="true"></div>
 
 
-    <%# The bubbles are real links, read out as a list %>
     <ul class="compass-bubbles" aria-label="Life areas this week">
-      <%# North is always "New entry" %>
+      <%# North is always New entry %>
       <li class="bubble bubble-north" style="--a: 0deg;">
         <%= link_to new_resource_path do %>
           <span class="bubble-name">New entry</span>
@@ -26,13 +30,15 @@
       </li>
 
 
-      <%# One bubble per life area %>
+      <%# One colour-coded bubble per life area %>
       <% compass.each do |area, count| %>
-        <li class="bubble <%= 'bubble-empty' if count.zero? %> <%= 'bubble-focus' if area == focus %>" style="--a: <%= angles[area] %>deg;">
-          <%= link_to root_path(area: area, anchor: "entries") do %>
+        <% needs = attention.include?(area) %>
+        <li class="bubble area-<%= area.parameterize %> <%= 'bubble-attention' if needs %>"
+            style="--a: <%= Resource::COMPASS_ANGLES[area] %>deg;">
+          <%= link_to area_path(area.parameterize) do %>
             <span class="bubble-name"><%= area %></span>
-            <span class="bubble-count"><%= count.zero? ? "Needs attention" : pluralize(count, "entry") %></span>
-            <% if area == focus %><span class="visually-hidden"> (the needle points here)</span><% end %>
+            <span class="bubble-count"><%= pluralize(count, "entry") %><span class="visually-hidden"> this week</span></span>
+            <% if needs %><span class="bubble-flag">Needs attention</span><% end %>
           <% end %>
         </li>
       <% end %>
@@ -40,7 +46,7 @@
   </div>
 
 
-  <%# Simple meter: how balanced the week is %>
+  <%# Simple balance meter %>
   <p class="fw-bold mb-1 mt-3">Balance this week: <%= visited %> of 5 life areas</p>
   <div class="progress" role="progressbar" aria-label="Balance this week"
        aria-valuenow="<%= visited %>" aria-valuemin="0" aria-valuemax="5">
@@ -49,7 +55,7 @@
 
 
   <p class="mt-3 mb-0">
-    The needle points to <strong><%= focus %></strong>.
+    Needs attention: <strong><%= attention.to_sentence %></strong>.
     <%= link_to "Write a #{focus} entry", new_resource_path(area: focus) %>
   </p>
 </section>
