@@ -1,0 +1,21 @@
+<%# VIEW – Dash Diary: every entry, newest first %>
+<% content_for :title, "Dash Diary – The Assignment" %>
+
+
+<%= link_to "Back to my journal", root_path, class: "d-inline-block mb-3" %>
+
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+  <h1 class="mb-0">Dash Diary</h1>
+  <%= link_to "New journal entry", new_resource_path, class: "btn gold-button" %>
+</div>
+<p class="hint">All your entries, newest first.</p>
+
+
+<% if @resources.empty? %>
+  <div class="white-box">No entries yet. Write your first one.</div>
+<% else %>
+  <ul class="entry-list">
+    <%= render partial: "entry_card", collection: @resources, as: :resource %>
+  </ul>
+<% end %>

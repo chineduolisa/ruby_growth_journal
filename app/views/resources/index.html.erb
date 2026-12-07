@@ -1,79 +1,29 @@
-<%# Name shown in the browser tab %>
+<%# VIEW – the home page %>
 <% content_for :title, "My journal – The Assignment" %>
 
 
-<%# Page heading and welcome line %>
-<div class="mb-4">
+<div class="mb-3">
   <h1>My journal</h1>
   <p class="hint mb-0">Every entry is a step in your assignment.</p>
 </div>
 
 
-<%# The Purpose Compass (in _compass.html.erb) %>
-<%= render "compass", compass: @compass, focus: @focus %>
+<%# The Purpose Compass %>
+<%= render "compass", compass: @compass, attention: @attention %>
 
 
-<div class="white-box" id="entries">
-  <%# Heading changes when a life area bubble was clicked %>
-  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h2 class="h4 mb-0"><%= @area ? "#{@area} entries" : "Recent entries" %></h2>
-    <% if @area %>
-      <div class="d-flex gap-2">
-        <%= link_to "Write a #{@area} entry", new_resource_path(area: @area), class: "btn gold-button btn-sm" %>
-        <%= link_to "Show all entries", root_path(anchor: "entries"), class: "btn btn-outline-secondary btn-sm" %>
-      </div>
+<%# Life area bubbles: one per area, in a line %>
+<section aria-labelledby="areas-heading">
+  <h2 id="areas-heading" class="h4">Your life areas</h2>
+  <p class="hint">Open a life area to see all of its entries.</p>
+  <ul class="area-row">
+    <% @totals.each do |area, total| %>
+      <li>
+        <%= link_to area_path(area.parameterize), class: "area-bubble area-#{area.parameterize}" do %>
+          <span class="area-bubble-name"><%= area %></span>
+          <span class="area-bubble-count"><%= pluralize(total, "entry") %></span>
+        <% end %>
+      </li>
     <% end %>
-  </div>
-
-
-  <% if @resources.empty? %>
-    <%# Nothing to show yet %>
-    <p class="mb-0">No entries here yet. <%= link_to "Write one now", new_resource_path(area: @area) %>.</p>
-  <% else %>
-    <div class="table-responsive">
-      <table class="table align-middle mb-0">
-        <thead>
-          <tr>
-            <th scope="col">Title</th>
-            <th scope="col">Life area</th>
-            <th scope="col">Proof link</th>
-            <th scope="col">Date</th>
-            <th scope="col" class="text-end">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% @resources.each do |resource| %>
-            <tr>
-              <%# Title links to the entry's own page %>
-              <td><%= link_to resource.name, resource %></td>
-              <td><%= render "tag", area: resource.assignment %></td>
-              <td>
-                <%# Only show the link if it is a safe web address %>
-                <% if resource.link.to_s.start_with?("http://", "https://") %>
-                  <%= link_to resource.link, target: "_blank", rel: "noopener" do %>
-                    Open link<span class="visually-hidden"> (opens in a new tab)</span>
-                  <% end %>
-                <% else %>
-                  <span class="hint">None</span>
-                <% end %>
-              </td>
-              <td><%= resource.created_at.strftime("%-d %b %Y") %></td>
-              <td class="text-end">
-                <div class="d-flex gap-2 justify-content-end">
-                  <%= link_to "Edit", edit_resource_path(resource),
-                        class: "btn btn-outline-secondary btn-sm",
-                        aria: { label: "Edit #{resource.name}" } %>
-                  <%= button_to "Delete", resource,
-                        method: :delete,
-                        class: "btn btn-outline-danger btn-sm",
-                        aria: { label: "Delete #{resource.name}" },
-                        form: { data: { turbo_confirm: "Delete \"#{resource.name}\"? This can't be undone." } } %>
-                </div>
-              </td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
-  <% end %>
-</div>
+  </ul>
+</section>

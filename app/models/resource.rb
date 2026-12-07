@@ -1,9 +1,14 @@
+# MODEL – the rules and counts for a journal entry
 class Resource < ApplicationRecord
-  # The 5 parts of life an entry can belong to (the top 5 from my survey of 25 people).
+  # The 5 parts of life (the top 5 from my survey of 25 people).
   ASSIGNMENTS = ["Family and friends", "Wellbeing", "Health", "Money", "Work"]
 
 
-  # Every journal entry needs a title. Spaces alone don't count.
+  # Where each life area sits on the compass (degrees clockwise from North).
+  COMPASS_ANGLES = { "Family and friends" => 60, "Wellbeing" => 120, "Health" => 180, "Money" => 240, "Work" => 300 }
+
+
+  # Every entry needs a title. Spaces alone don't count.
   validates :name, presence: true
 
 
@@ -11,16 +16,29 @@ class Resource < ApplicationRecord
   validates :assignment, inclusion: { in: ASSIGNMENTS, message: "must be chosen" }
 
 
-  # PURPOSE COMPASS: counts this week's entries for each life area.
-  # Every area is included, even ones with 0, e.g. {"Health" => 2, "Money" => 0, ...}
+  # This week's entries per life area, e.g. {"Health" => 2, "Money" => 0, ...}
   def self.compass
     counts = where(created_at: Time.current.all_week).group(:assignment).count
     ASSIGNMENTS.index_with { |area| counts.fetch(area, 0) }
   end
 
 
-  # The life area with the fewest entries this week. The needle points here.
-  def self.needs_most_attention(compass)
-    compass.min_by { |_area, count| count }.first
+  # EVERY area tied on the lowest count this week. They all need attention.
+  def self.needs_attention(compass)
+    lowest = compass.values.min
+    compass.select { |_area, count| count == lowest }.keys
+  end
+
+
+  # All-time entries per life area (for the bubble row).
+  def self.totals
+    counts = group(:assignment).count
+    ASSIGNMENTS.index_with { |area| counts.fetch(area, 0) }
+  end
+
+
+  # Turns a web address word like "family-and-friends" back into "Family and friends".
+  def self.area_from_slug(slug)
+    ASSIGNMENTS.find { |area| area.parameterize == slug }
   end
 end

@@ -181,7 +181,7 @@ textarea:focus-visible,
 
 /* ===== PURPOSE COMPASS ===== */
 .compass {
-  --size: min(460px, 90vw);         /* how big the compass is (shrinks on phones) */
+  --size: min(400px, 86vw);         /* how big the compass is (shrinks on phones) */
   position: relative;
   width: var(--size);
   height: var(--size);
@@ -281,3 +281,66 @@ textarea:focus-visible,
 
 /* The balance meter */
 .balance-bar { background: var(--teal); }
+
+/* ===== AREA COLOURS (same as the tags; dark text on light colour passes contrast) ===== */
+.area-family-and-friends { --area-bg: #FDE7E9; --area-ink: #8A1C2B; }
+.area-wellbeing          { --area-bg: #E6F0FA; --area-ink: #0B4A7A; }
+.area-health             { --area-bg: #E3F4EA; --area-ink: #0B5D33; }
+.area-money              { --area-bg: #FFF2CC; --area-ink: #6B4E00; }
+.area-work               { --area-bg: #EEE8F8; --area-ink: #4B2C82; }
+
+
+/* Compass bubbles: clearer, colour-coded */
+.bubble[class*="area-"] a { background: var(--area-bg); border: 3px solid var(--area-ink); }
+.bubble[class*="area-"] .bubble-name { color: var(--area-ink); }
+
+
+/* Areas that need attention (all ties): thick dashed border + a small label */
+.bubble.bubble-attention a { border-style: dashed; border-width: 5px; }
+.bubble-flag { font-size: clamp(0.6rem, 2vw, 0.75rem); font-weight: 700; color: var(--area-ink); }
+
+
+/* Life area bubble row */
+.area-row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;            /* wraps onto 2 lines on phones */
+  justify-content: center;
+  gap: 1rem;
+}
+
+
+.area-bubble {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 8.5rem;
+  height: 8.5rem;
+  border-radius: 50%;
+  background: var(--area-bg);
+  color: var(--area-ink);
+  border: 3px solid var(--area-ink);
+  text-align: center;
+  text-decoration: none;
+  padding: 0.5rem;
+  line-height: 1.2;
+  transition: transform 0.15s ease;
+}
+
+
+.area-bubble:hover { transform: translateY(-3px); color: var(--area-ink); }
+.area-bubble-name  { font-weight: 700; }
+.area-bubble-count { font-size: 0.85rem; }
+
+
+/* No movement for people who reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  .area-bubble { transition: none; }
+}
+
+
+/* Lists of entry cards (area pages + Dash Diary) */
+.entry-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
