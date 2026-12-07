@@ -1,16 +1,26 @@
-<%# Top bar: logo button on the left, new entry button on the right %>
+<%# VIEW – top bar: logo button, my message, new entry button %>
 <nav class="top-bar" aria-label="Main">
-  <div class="container d-flex justify-content-between align-items-center">
+  <div class="container d-flex justify-content-between align-items-center gap-3">
 
 
     <%# Logo button: takes you to the home page %>
     <%= link_to root_path, class: "logo-button", aria: { label: "The Assignment, go to home page" } do %>
-      <%= image_tag "/icon.svg", alt: "", width: 44, height: 44, class: "logo" %>
+      <%= image_tag "/logo.svg", alt: "", width: 44, height: 44, class: "logo" %>
       <span>The Assignment</span>
     <% end %>
 
 
+    <%# My message, in the middle (on bigger screens) %>
+    <p class="top-quote mb-0 d-none d-lg-block">"Every person has an assignment attached to their life."</p>
+
+
     <%# Gold button to write a new entry %>
     <%= link_to "New journal entry", new_resource_path, class: "btn gold-button" %>
+  </div>
+
+
+  <%# On phones and small screens, the message gets its own line underneath %>
+  <div class="container d-lg-none mt-2">
+    <p class="top-quote mb-0">"Every person has an assignment attached to their life."</p>
   </div>
 </nav>

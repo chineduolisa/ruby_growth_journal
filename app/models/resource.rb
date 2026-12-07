@@ -16,6 +16,9 @@ class Resource < ApplicationRecord
   validates :assignment, inclusion: { in: ASSIGNMENTS, message: "must be chosen" }
 
 
+  # Star rating: How was your day? Must be 1 to 5 stars.
+  validates :rating, inclusion: { in: 1..5, message: "must be chosen (1 to 5 stars)" }
+
   # This week's entries per life area, e.g. {"Health" => 2, "Money" => 0, ...}
   def self.compass
     counts = where(created_at: Time.current.all_week).group(:assignment).count
