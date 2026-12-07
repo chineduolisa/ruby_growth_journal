@@ -1,5 +1,6 @@
 # ROUTES – the list of pages in my app
 Rails.application.routes.draw do
+  devise_for :users
   # Home page: the Purpose Compass.
   root "resources#index"
 

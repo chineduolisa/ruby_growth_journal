@@ -51,6 +51,12 @@
       <% if notice %>
         <div class="success-box" role="status"><%= notice %></div>
       <% end %>
+
+            <%# Red message for login problems, e.g. "Invalid email or password" %>
+      <% if alert.present? %>
+        <div class="error-box" role="alert"><%= alert %></div>
+      <% end %>
+      
       <%= yield %>
     </main>
 
