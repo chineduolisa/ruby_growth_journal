@@ -453,3 +453,21 @@ textarea:focus-visible,
   .entry-card { transition: none; }
   .entry-card:hover { transform: none; }
 }
+
+/* ===== COMPASS NEEDLE FOLLOWS THE BUBBLE YOU HOVER OR TAB TO ===== */
+/* Default = the area that needs attention (later: the user's focal point) */
+.compass-needle { transition: transform 0.5s ease; }   /* smooth swing */
+
+
+.compass:has(.bubble-north a:hover, .bubble-north a:focus-visible) .compass-needle { --needle: 0deg; }
+.compass:has(.area-family-and-friends a:hover, .area-family-and-friends a:focus-visible) .compass-needle { --needle: 60deg; }
+.compass:has(.area-wellbeing a:hover, .area-wellbeing a:focus-visible) .compass-needle { --needle: 120deg; }
+.compass:has(.area-health a:hover, .area-health a:focus-visible) .compass-needle { --needle: 180deg; }
+.compass:has(.area-money a:hover, .area-money a:focus-visible) .compass-needle { --needle: 240deg; }
+.compass:has(.area-work a:hover, .area-work a:focus-visible) .compass-needle { --needle: 300deg; }
+
+
+/* Reduced motion: the needle jumps instead of swinging */
+@media (prefers-reduced-motion: reduce) {
+  .compass-needle { transition: none; }
+}
