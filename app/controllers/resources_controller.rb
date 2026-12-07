@@ -1,50 +1,51 @@
-# CONTROLLER – decides what happens on each journal page
+# CONTROLLER – every journal page. You must be logged in,
+# and you can only ever see, edit or delete YOUR OWN entries.
 class ResourcesController < ApplicationController
-  # Before view, edit, update or delete: find the entry first.
   before_action :set_resource, only: [:show, :edit, :update, :destroy]
 
 
-  # Home page: the compass + the life area bubbles.
-  def index
-    @compass   = Resource.compass
-    @attention = Resource.needs_attention(@compass)   # all areas tied on the lowest count
-    @totals    = Resource.totals
+  # SECURITY: someone else's entry (or one that doesn't exist) looks exactly the same: "doesn't exist"
+  rescue_from ActiveRecord::RecordNotFound do
+    redirect_to root_path, alert: "That journal entry doesn't exist."
   end
 
 
-  # One life area's page, e.g. /areas/health
+  # Home: the compass + life area bubbles (my entries only)
+  def index
+    @compass   = my_entries.compass
+    @attention = Resource.needs_attention(@compass)
+    @totals    = my_entries.totals
+  end
+
+
+  # One life area page, e.g. /areas/money
   def area
     @area = Resource.area_from_slug(params[:slug])
-    # Unknown area in the web address? Go home.
-    return redirect_to(root_path, notice: "That life area doesn't exist") unless @area
-
-
-    @resources = Resource.where(assignment: @area).order(created_at: :desc)
+    if @area.nil?
+      redirect_to root_path, notice: "That life area doesn't exist"
+      return
+    end
+    @resources = my_entries.where(assignment: @area).order(created_at: :desc)
   end
 
 
-  # Dash Diary: every entry, newest first.
+  # Dash Diary: all my entries, newest first
   def diary
-    @resources = Resource.order(created_at: :desc)
+    @resources = my_entries.order(created_at: :desc)
   end
 
 
-  # One entry's page. (set_resource already found it.)
   def show
   end
 
 
-  # New entry page. If coming from a life area, that area is already picked.
   def new
-    @resource = Resource.new(assignment: params[:area])
+    @resource = my_entries.new(assignment: params[:area])
   end
 
 
-  # Runs when you press Save on a NEW entry.
   def create
-    @resource = Resource.new(resource_params)
-
-
+    @resource = my_entries.new(resource_params)   # owner is set automatically to ME
     if @resource.save
       redirect_to @resource, notice: "Journal entry saved"
     else
@@ -53,12 +54,10 @@ class ResourcesController < ApplicationController
   end
 
 
-  # Edit page: the form, filled in with this entry.
   def edit
   end
 
 
-  # Runs when you press Save on an EDITED entry.
   def update
     if @resource.update(resource_params)
       redirect_to @resource, notice: "Journal entry updated"
@@ -68,24 +67,29 @@ class ResourcesController < ApplicationController
   end
 
 
-  # Runs when you confirm Delete.
   def destroy
     @resource.destroy
-    redirect_to root_url, notice: "Journal entry deleted", status: :see_other
+    redirect_to root_path, notice: "Journal entry deleted", status: :see_other
   end
 
 
   private
 
 
-  # Find the entry the user clicked on.
-  def set_resource
-    @resource = Resource.find(params[:id])
+  # Only the logged-in user's entries. EVERY page goes through this.
+  def my_entries
+    current_user.resources
   end
 
 
-  # Only allow these fields from the form, for safety.
+  # Looks for the entry ONLY among my entries. Someone else's ID → "doesn't exist".
+  def set_resource
+    @resource = my_entries.find(params[:id])
+  end
+
+
+  # Allowed form fields. user_id is NOT allowed, so nobody can hand an entry to someone else.
   def resource_params
-    params.require(:resource).permit(:name, :link, :reflection, :assignment)
+    params.require(:resource).permit(:name, :link, :reflection, :assignment, :rating)
   end
 end

@@ -2,6 +2,8 @@
 class Resource < ApplicationRecord
   # The 5 parts of life (the top 5 from my survey of 25 people).
   ASSIGNMENTS = ["Family and friends", "Wellbeing", "Health", "Money", "Work"]
+  # Every entry belongs to one user (its owner)
+  belongs_to :user
 
 
   # Where each life area sits on the compass (degrees clockwise from North).
