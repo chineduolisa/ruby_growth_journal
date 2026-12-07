@@ -471,3 +471,11 @@ textarea:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .compass-needle { transition: none; }
 }
+
+/* ===== LONG TITLES WRAP INSIDE THEIR BOX (BUG-01 fix) ===== */
+.entry-card h2,
+.white-box h1 {
+  overflow-wrap: anywhere;   /* break long words instead of spilling out */
+  min-width: 0;              /* lets the title shrink next to the date */
+  flex: 1 1 auto;            /* title takes the space, date stays tidy */
+}

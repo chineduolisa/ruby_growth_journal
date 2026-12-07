@@ -9,7 +9,8 @@ class Resource < ApplicationRecord
 
 
   # Every entry needs a title. Spaces alone don't count.
-  validates :name, presence: true
+  # Max 100 characters so long titles can't break the layout (BUG-01 fix).
+  validates :name, presence: true, length: { maximum: 100 }
 
 
   # The life area must be one of the 5 above.
@@ -18,6 +19,7 @@ class Resource < ApplicationRecord
 
   # Star rating: How was your day? Must be 1 to 5 stars.
   validates :rating, inclusion: { in: 1..5, message: "must be chosen (1 to 5 stars)" }
+
 
   # This week's entries per life area, e.g. {"Health" => 2, "Money" => 0, ...}
   def self.compass
@@ -45,3 +47,6 @@ class Resource < ApplicationRecord
     ASSIGNMENTS.find { |area| area.parameterize == slug }
   end
 end
+
+  
+  
