@@ -1,0 +1,6 @@
+<%# VIEW – shows a rating as stars, e.g. ★★★☆☆ %>
+<% if rating.present? %>
+  <span class="star-display" aria-label="<%= rating %> out of 5 stars" role="img">
+    <% 1.upto(5) do |n| %><span class="<%= n <= rating ? 'star-on' : 'star-off' %>">★</span><% end %>
+  </span>
+<% end %>

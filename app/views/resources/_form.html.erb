@@ -34,6 +34,20 @@
             aria: { describedby: "assignment-hint" } %>
     </div>
 
+    <%# Star rating: 5 real radio buttons, shown as stars %>
+    <fieldset class="mb-3" id="resource_rating" tabindex="-1">
+      <legend class="form-label fw-bold fs-6">How was your day?</legend>
+      <div class="stars">
+        <% 1.upto(5) do |n| %>
+          <%= form.radio_button :rating, n, id: "rating_#{n}", class: "visually-hidden" %>
+          <label for="rating_<%= n %>">
+            <span aria-hidden="true">★</span>
+            <span class="visually-hidden"><%= pluralize(n, "star") %></span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
      <%# "What happened today?" box (optional) %>
     <div class="mb-3">
       <%= form.label :reflection, class: "form-label fw-bold" %>

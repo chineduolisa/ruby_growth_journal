@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">The Assignment logo: a compass pointing forward</title>
+  <!-- Deep teal rounded square: the background -->
+  <rect width="512" height="512" rx="112" fill="#0F4C45"/>
+  <!-- Gold ring: the compass -->
+  <circle cx="256" cy="256" r="170" fill="none" stroke="#F2B33D" stroke-width="28"/>
+  <!-- 4 small marks: North, East, South, West -->
+  <g stroke="#F2B33D" stroke-width="14" stroke-linecap="round">
+    <line x1="256" y1="112" x2="256" y2="130"/>
+    <line x1="400" y1="256" x2="382" y2="256"/>
+    <line x1="256" y1="400" x2="256" y2="382"/>
+    <line x1="112" y1="256" x2="130" y2="256"/>
+  </g>
+  <!-- The needle, tilted forward: gold half points to your purpose -->
+  <g transform="rotate(35 256 256)">
+    <polygon points="256,124 292,256 220,256" fill="#F2B33D"/>
+    <polygon points="256,388 292,256 220,256" fill="#FFFFFF"/>
+  </g>
+  <!-- Centre pin -->
+  <circle cx="256" cy="256" r="20" fill="#0F4C45" stroke="#FFFFFF" stroke-width="8"/>
+</svg>

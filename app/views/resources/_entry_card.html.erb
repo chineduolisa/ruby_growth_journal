@@ -1,10 +1,14 @@
 <%# VIEW – one entry as a card (used on area pages and the Dash Diary) %>
-<li class="white-box">
+<%# ACCESSIBLE: whole card is clickable through ONE link, title is a heading, date uses <time> %>
+<li class="white-box entry-card">
   <div class="d-flex justify-content-between flex-wrap gap-2">
-    <h2 class="h5 mb-1"><%= link_to resource.name, resource %></h2>
-    <span class="hint"><%= resource.created_at.strftime("%-d %b %Y") %></span>
+    <h2 class="h5 mb-1"><%= link_to resource.name, resource, class: "stretched-link" %></h2>
+    <time class="hint" datetime="<%= resource.created_at.to_date.iso8601 %>">
+      <%= resource.created_at.strftime("%-d %b %Y") %>
+    </time>
   </div>
   <%= render "tag", area: resource.assignment %>
+  <%= render "stars", rating: resource.rating %>
   <% if resource.reflection.present? %>
     <p class="mt-2 mb-0"><%= truncate(resource.reflection, length: 160) %></p>
   <% end %>
