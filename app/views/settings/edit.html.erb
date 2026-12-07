@@ -1,0 +1,55 @@
+<%# VIEW – Settings: your name, your bubbles and your focal point %>
+<div class="row justify-content-center">
+  <div class="col-md-9 col-lg-7">
+    <%= link_to "Back to my journal", root_path %>
+    <h1 class="mt-3 mb-2">Settings</h1>
+    <p class="hint mb-4">Only you can see or change these.</p>
+
+
+    <div class="white-box">
+      <%= form_with model: @user, url: settings_path, method: :patch do |f| %>
+        <% if @user.errors.any? %>
+          <div class="error-box" role="alert">
+            <h2>There is a problem</h2>
+            <ul class="mb-0">
+              <% @user.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+
+        <div class="mb-4">
+          <%= f.label :name, "Your first name", class: "form-label fw-bold" %>
+          <%= f.text_field :name, class: "form-control", autocomplete: "given-name" %>
+        </div>
+
+
+        <fieldset class="mb-4">
+          <legend class="form-label fw-bold fs-6">Your bubbles</legend>
+          <p class="hint mb-2">Choose the life areas you want on your compass (at least one).</p>
+          <%= f.collection_check_boxes :areas, Resource::ASSIGNMENTS, :to_s, :to_s do |b| %>
+            <div class="form-check">
+              <%= b.check_box class: "form-check-input" %>
+              <%= b.label class: "form-check-label" %>
+            </div>
+          <% end %>
+        </fieldset>
+
+
+        <div class="mb-4">
+          <%= f.label :focal_point, "Your focal point", class: "form-label fw-bold" %>
+          <p class="hint mb-1">Your priority right now. The compass needle points here first.</p>
+          <%= f.select :focal_point, Resource::ASSIGNMENTS, { include_blank: "No focal point" }, class: "form-select" %>
+        </div>
+
+
+        <%= f.submit "Save settings", class: "btn teal-button" %>
+      <% end %>
+
+
+      <p class="mt-4 mb-0"><%= link_to "Change your email or password", edit_user_registration_path %></p>
+    </div>
+  </div>
+</div>

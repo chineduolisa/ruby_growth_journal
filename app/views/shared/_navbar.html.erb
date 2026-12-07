@@ -17,6 +17,7 @@
       <div class="d-flex align-items-center gap-3">
         <span class="hello-user">Hello, <%= current_user.name %></span>
         <%= link_to "New journal entry", new_resource_path, class: "btn gold-button" %>
+         <%= link_to "Settings", edit_settings_path, class: "btn btn-outline-light btn-sm" %>
         <%= button_to "Log out", destroy_user_session_path, method: :delete,
                       class: "btn btn-outline-light btn-sm", form: { class: "m-0" } %>
       </div>

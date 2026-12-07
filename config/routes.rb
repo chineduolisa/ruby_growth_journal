@@ -1,18 +1,16 @@
-# ROUTES – the list of pages in my app
 Rails.application.routes.draw do
+  # Login, sign-up, log out, forgot password (Devise)
   devise_for :users
-  # Home page: the Purpose Compass.
+
+
   root "resources#index"
-
-
-  # Dash Diary: every entry in one list.
   get "dash-diary", to: "resources#diary", as: :dash_diary
-
-
-  # A page for each life area, e.g. /areas/health
   get "areas/:slug", to: "resources#area", as: :area
 
 
-  # The journal pages: view one, new, save, edit, update, delete.
+  # Settings: /settings/edit (no ID in the address, so it's always YOUR settings)
+  resource :settings, only: [:edit, :update]
+
+
   resources :resources, only: [:index, :show, :new, :create, :edit, :update, :destroy]
 end
