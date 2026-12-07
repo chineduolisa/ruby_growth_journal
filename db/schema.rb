@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_143929) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_115243) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -21,5 +21,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_143929) do
     t.string "link"
     t.text "reflection"
     t.string "assignment"
+    t.integer "rating"
+    t.string "mood"
   end
 end
