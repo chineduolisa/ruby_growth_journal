@@ -21,6 +21,32 @@ class User < ApplicationRecord
   validates :name, presence: true, length: { maximum: 50 }
 
 
-  # Focal point must be one of the 5 life areas (or not chosen yet)
-  validates :focal_point, inclusion: { in: Resource::ASSIGNMENTS }, allow_blank: true
+  # Chosen bubbles and focal point must make sense
+  validate :areas_and_focal_point_must_be_valid
+
+
+  # The life areas this user chose, always in the compass's usual order
+  def my_areas
+    Resource::ASSIGNMENTS & areas.to_a
+  end
+
+
+  private
+
+
+  def areas_and_focal_point_must_be_valid
+    chosen = areas.to_a.reject(&:blank?)
+
+
+    if chosen.empty?
+      errors.add(:areas, "must include at least one life area")
+    elsif (chosen - Resource::ASSIGNMENTS).any?
+      errors.add(:areas, "can only be the five life areas")   # stops made-up areas
+    end
+
+
+    if focal_point.present? && !chosen.include?(focal_point)
+      errors.add(:focal_point, "must be one of the life areas you chose")
+    end
+  end
 end
