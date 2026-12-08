@@ -466,3 +466,37 @@ textarea:focus-visible,
 .tag-all { background: #FFFFFF; color: var(--ink); border-color: var(--grey) !important; }
 /* The chosen filter gets a dark outline, so it's not shown by colour alone */
 .tag-filter a[aria-current="page"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+
+/* ===== INSIGHTS PAGE ===== */
+/* "What is this page?" pill button + its drop-down text */
+.help-box summary {
+  display: inline-block;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--teal);
+  border: 2px solid var(--teal);
+  border-radius: 999px;
+  padding: 0.2rem 0.85rem;
+}
+.help-box[open] summary { background: var(--teal); color: #FFFFFF; }
+.help-box p { background: #FFFFFF; border-left: 6px solid var(--teal); border-radius: 8px; padding: 0.75rem 1rem; }
+summary:focus-visible { outline: 3px solid var(--focus); box-shadow: 0 0 0 6px var(--ink); }
+
+/* View buttons: white with teal edge; the chosen one is solid teal (teal/white = 9.9:1) */
+.view-pill { background: #FFFFFF; color: var(--teal-dark); border-color: var(--teal) !important; }
+.view-pill[aria-current="page"] { background: var(--teal); color: #FFFFFF; }
+
+/* Bar chart: dark bar on a light track with an edge, so bars stand out (3:1+) */
+.bar-chart { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+.bar-row   { display: grid; grid-template-columns: 10rem 1fr 4.5rem; align-items: center; gap: 0.75rem; }
+.bar-label { font-weight: 700; color: var(--area-ink); overflow-wrap: anywhere; }
+.bar-track { height: 1.4rem; background: #F1EEE6; border: 1px solid #8A8F8E; border-radius: 6px; overflow: hidden; }
+.bar-fill  { display: block; height: 100%; background: var(--area-ink); }
+.bar-value { font-weight: 700; text-align: right; }
+.insight-line { font-size: 1.05rem; }
+
+/* Phones: label and number on top, bar underneath */
+@media (max-width: 576px) {
+  .bar-row   { grid-template-columns: 1fr auto; }
+  .bar-track { grid-column: 1 / -1; }
+}

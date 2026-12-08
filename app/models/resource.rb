@@ -54,6 +54,28 @@ class Resource < ApplicationRecord
     user.my_areas.index_with { |area| counts[[area, user.label_for(area).downcase]] }
   end
 
+    # ---------- Insights ----------
+
+  # The 4 ways to view your bubbles on the Insights page: key => [title, simple explanation]
+  INSIGHT_VIEWS = {
+    "week"  => ["This week",     "How many entries you wrote in each bubble this week (Monday to today)."],
+    "all"   => ["All time",      "Every entry you've ever written in each bubble."],
+    "stars" => ["Average stars", "How your days went on average, out of 5 stars. 0 means no entries yet."],
+    "hard"  => ["Hard days",     "Entries where your words sounded low or you gave 1–2 stars, in the last 30 days."]
+  }
+
+  # One number per CURRENT bubble (current names only), for the chosen view
+  def self.insights(user, view)
+    case view
+    when "week" then bubble_counts(user, within: Time.current.all_week)
+    when "all"  then bubble_counts(user)
+    when "stars"
+      user.my_areas.index_with { |area| where(assignment: area).tagged(user.label_for(area)).average(:rating).to_f.round(1) }
+    when "hard"
+      user.my_areas.index_with { |area| where(assignment: area).tagged(user.label_for(area)).where(created_at: 30.days.ago..).concerning.count }
+    end
+  end
+  
   # Turns a web address word like "family-and-friends" back into "Family and friends".
   def self.area_from_slug(slug)
     ASSIGNMENTS.find { |area| area.parameterize == slug }

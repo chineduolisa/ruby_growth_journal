@@ -1,0 +1,31 @@
+<%# VIEW – gentle support + "Areas that need care" (each part only shows when it's needed) %>
+
+<%# SUPPORT BOX: only after 3+ hard days in a week. Calm, warm, with a real phone number %>
+<% if support %>
+  <section class="care-box mb-4" aria-labelledby="support-heading">
+    <h2 id="support-heading" class="h5 mb-2"><span aria-hidden="true">💛</span> You've had a few hard days</h2>
+    <p class="mb-2">That's a lot to carry, and you don't have to carry it alone. Talking to someone you trust can really help.</p>
+    <p class="mb-0">
+      If you'd like to talk to someone now, <strong>Samaritans</strong> are free to call, day or night, on
+      <a href="tel:116123">116 123</a>. If you're in danger right now, call <a href="tel:999">999</a>.
+    </p>
+  </section>
+<% end %>
+
+<%# AREAS THAT NEED CARE: max 3, each with one tiny next step %>
+<% if care.any? %>
+  <section class="white-box mb-4" aria-labelledby="care-heading">
+    <h2 id="care-heading" class="h4 mb-1">Areas that need care</h2>
+    <p class="hint">Small steps count. Pick one.</p>
+    <ul class="care-list mb-0">
+      <% care.each do |item| %>
+        <li>
+          <span class="tag tag-<%= item[:area].parameterize %>"><%= area_label(item[:area]) %></span>
+          <span><%= item[:reason] %></span>
+          <span><strong>Next step:</strong> <%= item[:step] %></span>
+          <%= link_to "Write a #{area_label(item[:area])} entry", new_resource_path(area: item[:area]) %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

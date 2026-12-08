@@ -8,11 +8,13 @@ class ResourcesController < ApplicationController
     redirect_to root_path, alert: "That journal entry doesn't exist."
   end
 
-  # Home: the compass + life area bubbles (my chosen bubbles, counted under their CURRENT names)
+  # Home: the compass + life area bubbles + gentle care (my entries only)
   def index
     @compass   = my_entries.bubble_counts(current_user, within: Time.current.all_week)
     @attention = Resource.needs_attention(@compass)
     @totals    = my_entries.bubble_counts(current_user)
+    @care      = my_entries.care_list(current_user)   # 🆕 "Areas that need care"
+    @support   = my_entries.needs_support?            # 🆕 3+ hard days this week?
   end
 
   # One life area page, e.g. /areas/money
@@ -35,6 +37,13 @@ class ResourcesController < ApplicationController
     @tag       = params[:tag].presence
     @resources = my_entries.order(created_at: :desc)
     @resources = @resources.tagged(@tag) if @tag
+  end
+
+  # 🆕 Insights: simple charts of MY current bubbles. ?view=week / all / stars / hard
+  def insights
+    @view    = Resource::INSIGHT_VIEWS.key?(params[:view]) ? params[:view] : "week"   # only allow the 4 real views
+    @numbers = my_entries.insights(current_user, @view)
+    @max     = @view == "stars" ? 5 : [@numbers.values.max.to_i, 1].max                # longest bar = 100%
   end
 
   def show

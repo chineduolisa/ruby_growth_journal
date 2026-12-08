@@ -1,0 +1,71 @@
+<%# VIEW – Insights: simple charts of YOUR current bubbles %>
+<% content_for :title, "Insights – The Assignment" %>
+<% title, explanation = Resource::INSIGHT_VIEWS[@view] %>
+<% show_value = ->(value) { @view == "stars" ? "#{value} of 5" : value.to_s } %>
+
+<%= link_to "Back to my journal", root_path %>
+<h1 class="mt-3 mb-2">Insights</h1>
+
+<%# Small button: click to open a very simple explanation (works with keyboard and screen readers) %>
+<details class="help-box mb-4">
+  <summary>What is this page?</summary>
+  <p class="mt-2 mb-0">
+    This page turns your journal into simple charts. Each bar is one of your bubbles, and a longer bar means a bigger number.
+    Choose a view below to see your bubbles in a different way. Only you can see this page.
+  </p>
+</details>
+
+<%# Choose a view (plain links, so it works without JavaScript) %>
+<nav aria-label="Choose a chart" class="mb-4">
+  <ul class="tag-filter">
+    <% Resource::INSIGHT_VIEWS.each do |key, (name, _)| %>
+      <li><%= link_to name, insights_path(view: key), class: "tag view-pill", aria: { current: (@view == key ? "page" : nil) } %></li>
+    <% end %>
+  </ul>
+</nav>
+
+<section class="white-box" aria-labelledby="chart-heading">
+  <h2 id="chart-heading" class="h4 mb-1"><%= title %></h2>
+  <p class="hint mb-3"><%= explanation %></p>
+
+  <% if @numbers.values.all?(&:zero?) %>
+    <p class="mb-0">Nothing to show here yet. <%= link_to "Write an entry", new_resource_path %> and come back.</p>
+  <% else %>
+    <%# Highest and lowest in one simple sentence ("most poured into") %>
+    <% top = @numbers.max_by { |_area, value| value } %>
+    <% low = @numbers.min_by { |_area, value| value } %>
+    <p class="insight-line">
+      <strong>Highest:</strong> <%= area_label(top[0]) %> (<%= show_value.(top[1]) %>)
+      · <strong>Lowest:</strong> <%= area_label(low[0]) %> (<%= show_value.(low[1]) %>)
+    </p>
+
+    <%# The bar chart: label, bar (decoration only), number. Screen readers hear "Work, 3" %>
+    <ul class="bar-chart">
+      <% @numbers.each do |area, value| %>
+        <li class="bar-row area-<%= area.parameterize %>">
+          <span class="bar-label"><%= area_label(area) %></span>
+          <span class="bar-track" aria-hidden="true">
+            <span class="bar-fill" style="width: <%= (value.to_f / @max * 100).round %>%"></span>
+          </span>
+          <span class="bar-value"><%= show_value.(value) %></span>
+        </li>
+      <% end %>
+    </ul>
+
+    <%# The same numbers as a real table %>
+    <details class="mt-3">
+      <summary>Show the numbers as a table</summary>
+      <table class="table table-sm mt-2 mb-0">
+        <caption class="visually-hidden"><%= title %></caption>
+        <thead>
+          <tr><th scope="col">Bubble</th><th scope="col"><%= @view == "stars" ? "Average stars" : "Number" %></th></tr>
+        </thead>
+        <tbody>
+          <% @numbers.each do |area, value| %>
+            <tr><th scope="row"><%= area_label(area) %></th><td><%= show_value.(value) %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </details>
+  <% end %>
+</section>

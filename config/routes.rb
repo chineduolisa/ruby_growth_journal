@@ -5,6 +5,7 @@ Rails.application.routes.draw do
 
   root "resources#index"
   get "dash-diary", to: "resources#diary", as: :dash_diary
+  get "insights", to: "resources#insights", as: :insights
   get "areas/:slug", to: "resources#area", as: :area
 
 
