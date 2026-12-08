@@ -71,3 +71,6 @@ end
 gem "devise"
 
 gem "active_storage_db"
+
+# Reads journal text and scores it positive, neutral or negative (approved by Kalvin)
+gem "sentimental"
