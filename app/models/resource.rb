@@ -3,14 +3,14 @@ class Resource < ApplicationRecord
   # Every entry belongs to one user (its owner)
   belongs_to :user
 
-  # 🆕 A photo entry has ONE photo. Deleting the entry deletes its photo too.
+  # A photo entry has ONE photo. Deleting the entry deletes its photo too.
   has_one_attached :photo, dependent: :purge
 
-  # 🆕 For photo entries, the short text box is called "Caption" (it's stored in the same place as the reflection)
+  # For photo entries, the short text box is called "Caption" (it's stored in the same place as the reflection)
   alias_attribute :caption, :reflection
 
   # The 5 parts of life (the top 5 from my survey of 25 people).
-  ASSIGNMENTS = ["Family and friends", "Wellbeing", "Health", "Money", "Work"]
+  ASSIGNMENTS = [ "Family and friends", "Wellbeing", "Health", "Money", "Work" ]
 
   # Where each life area sits on the compass (degrees clockwise from North).
   COMPASS_ANGLES = { "Family and friends" => 60, "Wellbeing" => 120, "Health" => 180, "Money" => 240, "Work" => 300 }
@@ -18,27 +18,27 @@ class Resource < ApplicationRecord
   # 1 or 2 stars counts as a hard day
   LOW_STARS = 2
 
-  # 🆕 Entry types and photo limits
+  # Entry types and photo limits
   KINDS          = %w[text photo].freeze
   CAPTION_MAX    = 150
   PHOTO_TYPES    = %w[image/jpeg image/png image/webp].freeze
-  PHOTO_MAX_SIZE = 5.megabytes
+  PHOTO_MAX_SIZE = 10.megabytes   # 🆕 iPhone photos are often 3–8 MB
 
   # The 4 sets of numbers for the bar chart: key => [title, simple explanation]
   INSIGHT_VIEWS = {
-    "week"  => ["This week",     "How many entries you wrote in each bubble this week (Monday to today)."],
-    "all"   => ["All time",      "Every entry you've ever written in each bubble."],
-    "stars" => ["Average stars", "How your days went on average, out of 5 stars. 0 means no entries yet."],
-    "hard"  => ["Hard days",     "Entries where your words sounded low or you gave 1–2 stars, in the last 30 days."]
+    "week"  => [ "This week",     "How many entries you wrote in each bubble this week (Monday to today)." ],
+    "all"   => [ "All time",      "Every entry you've ever written in each bubble." ],
+    "stars" => [ "Average stars", "How your days went on average, out of 5 stars. 0 means no entries yet." ],
+    "hard"  => [ "Hard days",     "Entries where your words sounded low or you gave 1–2 stars, in the last 30 days." ]
   }
 
   # The chart buttons on the Insights page: key => [button name, the question the chart answers]
   CHART_TYPES = {
-    "bar"     => ["Bar",     "How do my bubbles compare?"],
-    "line"    => ["Line",    "How has each bubble changed over the last 6 weeks?"],
-    "donut"   => ["Donut",   "What share of all my entries does each bubble have?"],
-    "scatter" => ["Scatter", "Do the bubbles I write about most also have my best days?"],
-    "table"   => ["Table",   "All the numbers, in one table."]
+    "bar"     => [ "Bar",     "How do my bubbles compare?" ],
+    "line"    => [ "Line",    "How has each bubble changed over the last 6 weeks?" ],
+    "donut"   => [ "Donut",   "What share of all my entries does each bubble have?" ],
+    "scatter" => [ "Scatter", "Do the bubbles I write about most also have my best days?" ],
+    "table"   => [ "Table",   "All the numbers, in one table." ]
   }
 
   # ---------- Rules ----------
@@ -58,13 +58,13 @@ class Resource < ApplicationRecord
                              message: "must be a web address starting with https://" },
                    allow_blank: true
 
-  # 🆕 Text or photo (nothing else, even if someone edits the form)
+  # Text or photo (nothing else, even if someone edits the form)
   validates :kind, inclusion: { in: KINDS }
 
-  # 🆕 Photo entries: a short caption is required (it's also what screen readers hear)
+  # Photo entries: a short caption is required (it's also what screen readers hear)
   validates :caption, presence: true, length: { maximum: CAPTION_MAX }, if: :photo_entry?
 
-  # 🆕 Photo entries: the photo must be there, be an image, and be small enough
+  # Photo entries: the photo must be there, be an image, and be small enough
   validate :photo_must_be_valid, if: :photo_entry?
 
   # Stamp the tag name the entry was written under (kept even if the bubble is renamed later)
@@ -73,7 +73,7 @@ class Resource < ApplicationRecord
   # Read the words and stamp a mood: "positive", "neutral" or "negative"
   before_save :remember_mood
 
-  # 🆕 Photo entries don't have a proof link
+  # Photo entries don't have a proof link
   before_save :clear_link, if: :photo_entry?
 
   # Entries with this tag, ignoring capital letters ("Faith" = "faith")
@@ -82,7 +82,7 @@ class Resource < ApplicationRecord
   # Hard days: negative words OR 1–2 stars
   scope :concerning, -> { where(mood: "negative").or(where(rating: ..LOW_STARS)) }
 
-  # 🆕 Is this a photo entry?
+  # Is this a photo entry?
   def photo_entry?
     kind == "photo"
   end
@@ -99,7 +99,7 @@ class Resource < ApplicationRecord
 
   # What the words say about the day: "positive", "neutral" or "negative" (works for captions too)
   def detect_mood
-    text = [name, reflection].compact_blank.join(". ")
+    text = [ name, reflection ].compact_blank.join(". ")
     self.class.mood_reader.sentiment(text).to_s
   end
 
@@ -142,9 +142,9 @@ class Resource < ApplicationRecord
     scope  = within ? where(created_at: within) : all
     counts = Hash.new(0)
     scope.group(:assignment, :tag).count.each do |(area, tag), number|
-      counts[[area, tag.to_s.downcase]] += number            # "Faith" and "faith" add up together
+      counts[[ area, tag.to_s.downcase ]] += number            # "Faith" and "faith" add up together
     end
-    user.my_areas.index_with { |area| counts[[area, user.label_for(area).downcase]] }
+    user.my_areas.index_with { |area| counts[[ area, user.label_for(area).downcase ]] }
   end
 
   # ---------- Care ----------
@@ -206,14 +206,14 @@ class Resource < ApplicationRecord
         rows.count { |a, tag, at| a == area && tag.to_s.downcase == label && at >= start && at < start + 1.week }
       end
     end
-    [starts, series]
+    [ starts, series ]
   end
 
   # SCATTER: one point per bubble → [all-time entries, average stars]
   def self.scatter_points(user)
     totals = bubble_counts(user)
     stars  = insights(user, "stars")
-    user.my_areas.index_with { |area| [totals[area], stars[area]] }
+    user.my_areas.index_with { |area| [ totals[area], stars[area] ] }
   end
 
   # Turns a web address word like "family-and-friends" back into "Family and friends".
@@ -234,19 +234,19 @@ class Resource < ApplicationRecord
     self.mood = detect_mood if mood.blank? || will_save_change_to_name? || will_save_change_to_reflection?
   end
 
-  # 🆕 Photo entries keep it simple: no proof link
+  # Photo entries keep it simple: no proof link
   def clear_link
     self.link = nil
   end
 
-  # 🆕 SECURITY: only real images, max 5 MB
+  # SECURITY: only real images, max 10 MB
   def photo_must_be_valid
     if !photo.attached?
       errors.add(:photo, "must be chosen")
     elsif !photo.content_type.in?(PHOTO_TYPES)
-      errors.add(:photo, "must be a JPG, PNG or WebP image")
+      errors.add(:photo, "must be a JPG, PNG or WebP image (iPhone photos are converted to JPG automatically)")   # 🆕
     elsif photo.byte_size > PHOTO_MAX_SIZE
-      errors.add(:photo, "must be smaller than 5 MB")
+      errors.add(:photo, "must be smaller than 10 MB")   # 🆕
     end
   end
 end

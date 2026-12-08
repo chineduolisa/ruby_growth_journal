@@ -56,7 +56,7 @@
       <%= form.label :assignment, class: "form-label fw-bold" %>
       <p id="assignment-hint" class="hint mb-1">Which part of your life was this about?</p>
       <%= form.select :assignment,
-            area_options.map { |area| [area_label(area), area] },
+            area_options.map { |area| [ area_label(area), area ] },
             { prompt: "Choose a life area" },
             class: "form-select #{'is-invalid' if resource.errors[:assignment].any?}",
             aria: { describedby: "assignment-hint" } %>
@@ -82,7 +82,7 @@
       <div class="mb-3">
         <%= form.label :photo, class: "form-label fw-bold" %>
         <p id="photo-hint" class="hint mb-1">
-          JPG, PNG or WebP, up to 5 MB.<%= " Only choose one if you want to replace your current photo." if has_saved_photo %>
+          Take a photo or choose one from your phone or computer (JPG, PNG or WebP, up to 10 MB). iPhone photos work too.<%= " Only choose one if you want to replace your current photo." if has_saved_photo %>
         </p>
         <% if has_saved_photo %>
           <%= image_tag resource.photo, alt: "Your current photo", class: "entry-thumb mb-2" %>
