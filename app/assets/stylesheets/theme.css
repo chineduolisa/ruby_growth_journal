@@ -466,3 +466,21 @@ textarea:focus-visible,
 .tag-all { background: #FFFFFF; color: var(--ink); border-color: var(--grey) !important; }
 /* The chosen filter gets a dark outline, so it's not shown by colour alone */
 .tag-filter a[aria-current="page"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+
+/* ===== SENTIMENT: warm and gentle, never alarming red (all text passes contrast) ===== */
+.care-box {
+  background: #FFF8E6;
+  border-left: 6px solid #B7791F;
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+}
+.hard-day {
+  display: inline-block;
+  margin-left: 0.25rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: #FFF2CC;
+  color: #6B4E00;
+  font-size: 0.85rem;
+  font-weight: 700;
+}

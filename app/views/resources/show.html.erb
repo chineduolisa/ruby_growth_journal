@@ -13,6 +13,14 @@
       <div class="mb-2"><%= render "stars", rating: @resource.rating %></div>
       <h1 class="mb-3"><%= @resource.name %></h1>
 
+      <%# SENTIMENT: a gentle note if this was a hard day (words OR 1–2 stars), and why %>
+      <% if @resource.cause_for_concern? %>
+        <div class="care-box mb-3" role="status">
+          <p class="fw-bold mb-1"><span aria-hidden="true">💛</span> It sounds like today was hard.</p>
+          <p class="mb-0">We noticed because <%= @resource.concern_reasons.to_sentence %>. Thank you for writing it down. Be kind to yourself today, and if it would help, talk to someone you trust.</p>
+        </div>
+      <% end %>
+
       <%# The journal text, keeping the user's line breaks %>
       <% if @resource.reflection.present? %>
         <div class="mb-3"><%= simple_format(@resource.reflection) %></div>

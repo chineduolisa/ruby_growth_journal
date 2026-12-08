@@ -7,8 +7,12 @@
       <%= resource.created_at.strftime("%-d %b %Y") %>
     </time>
   </div>
-    <%= render "tag", area: resource.assignment, label: resource.tag %>
+  <%= render "tag", area: resource.assignment, label: resource.tag %>
   <%= render "stars", rating: resource.rating %>
+  <%# SENTIMENT: small, warm marker for a hard day (words, not just colour) %>
+  <% if resource.cause_for_concern? %>
+    <span class="hard-day"><span aria-hidden="true">💛</span> Hard day</span>
+  <% end %>
   <% if resource.reflection.present? %>
     <p class="mt-2 mb-0"><%= truncate(resource.reflection, length: 160) %></p>
   <% end %>
