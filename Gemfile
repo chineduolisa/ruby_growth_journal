@@ -69,3 +69,6 @@ group :test do
 end
 
 gem "devise"
+
+# Reads journal text and scores it positive, neutral or negative (approved by Kalvin)
+gem "sentimental"

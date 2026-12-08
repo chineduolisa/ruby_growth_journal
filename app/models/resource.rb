@@ -9,6 +9,9 @@ class Resource < ApplicationRecord
   # Where each life area sits on the compass (degrees clockwise from North).
   COMPASS_ANGLES = { "Family and friends" => 60, "Wellbeing" => 120, "Health" => 180, "Money" => 240, "Work" => 300 }
 
+  # 1 or 2 stars counts as a hard day
+  LOW_STARS = 2
+
   # Every entry needs a title. Spaces alone don't count.
   # Max 100 characters so long titles can't break the layout (BUG-01 fix).
   validates :name, presence: true, length: { maximum: 100 }
@@ -22,8 +25,45 @@ class Resource < ApplicationRecord
   # Stamp the tag name the entry was written under (kept even if the bubble is renamed later)
   before_save :remember_tag
 
-  # 🆕 Entries with this tag, ignoring capital letters ("Faith" = "faith")
+  # Read the words and stamp a mood: "positive", "neutral" or "negative"
+  before_save :remember_mood
+
+  # Entries with this tag, ignoring capital letters ("Faith" = "faith")
   scope :tagged, ->(tag) { where("LOWER(resources.tag) = ?", tag.to_s.downcase) }
+
+  # Hard days: negative words OR 1–2 stars
+  scope :concerning, -> { where(mood: "negative").or(where(rating: ..LOW_STARS)) }
+
+  # ---------- Sentiment ----------
+
+  # The word-reader, loaded once and reused (loading its dictionary is slow)
+  def self.mood_reader
+    @mood_reader ||= Sentimental.new.tap do |reader|
+      reader.load_defaults
+      reader.threshold = 0.1   # how sure it must be before saying positive/negative
+    end
+  end
+
+  # What the words say about the day: "positive", "neutral" or "negative"
+  def detect_mood
+    text = [name, reflection].compact_blank.join(". ")
+    self.class.mood_reader.sentiment(text).to_s
+  end
+
+  # Is this entry a cause for concern? (either signal is enough)
+  def cause_for_concern?
+    mood == "negative" || rating.to_i.between?(1, LOW_STARS)
+  end
+
+  # Why it was flagged, in plain words (so the app is honest about it)
+  def concern_reasons
+    reasons = []
+    reasons << "your words sounded low" if mood == "negative"
+    reasons << "you rated the day #{rating} #{'star'.pluralize(rating)}" if rating.to_i.between?(1, LOW_STARS)
+    reasons
+  end
+
+  # ---------- Counts ----------
 
   # This week's entries per life area, e.g. {"Health" => 2, "Money" => 0, ...}
   def self.compass
@@ -43,7 +83,7 @@ class Resource < ApplicationRecord
     ASSIGNMENTS.index_with { |area| counts.fetch(area, 0) }
   end
 
-  # 🆕 Counts per bubble, ONLY for entries written under the bubble's CURRENT name (capitals ignored).
+  # Counts per bubble, ONLY for entries written under the bubble's CURRENT name (capitals ignored).
   # Rename Wellbeing → Faith and the old "Wellbeing" entries leave the bubble (they live on in the Dash Diary).
   def self.bubble_counts(user, within: nil)
     scope  = within ? where(created_at: within) : all
@@ -66,5 +106,9 @@ class Resource < ApplicationRecord
   def remember_tag
     self.tag = user.label_for(assignment) if tag.blank? || will_save_change_to_assignment?
   end
+
+  # Re-read the mood only when the words change (or it's never been read)
+  def remember_mood
+    self.mood = detect_mood if mood.blank? || will_save_change_to_name? || will_save_change_to_reflection?
+  end
 end
-  
