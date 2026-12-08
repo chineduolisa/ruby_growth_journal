@@ -9,8 +9,9 @@ Rails.application.routes.draw do
 
 
   # Settings: /settings/edit (no ID in the address, so it's always YOUR settings)
-  resource :settings, only: [:edit, :update]
-
+  resource :settings, only: [:edit, :update] do 
+    patch :reset # "Reset to original bubbles"
+  end 
 
   resources :resources, only: [:index, :show, :new, :create, :edit, :update, :destroy]
 end

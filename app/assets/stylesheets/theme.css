@@ -500,3 +500,8 @@ textarea:focus-visible,
 /* ===== FOCAL POINT: gold ring with a dark edge, plus "★ Focal point" text (so not colour alone) ===== */
 .bubble.bubble-focal a { box-shadow: 0 0 0 4px var(--gold), 0 0 0 7px var(--teal-dark); }
 .focal-line { font-weight: 600; }
+
+/* ===== SETTINGS: one row per bubble (colour tag · name box · show tick box) ===== */
+.bubble-settings { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+.bubble-setting  { display: grid; grid-template-columns: 11rem 1fr auto; align-items: center; gap: 0.75rem; }
+@media (max-width: 576px) { .bubble-setting { grid-template-columns: 1fr; } }   /* stacks on phones */
