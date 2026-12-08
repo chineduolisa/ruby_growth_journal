@@ -558,3 +558,11 @@ summary:focus-visible { outline: 3px solid var(--focus); box-shadow: 0 0 0 6px v
   background: #F1EEE6;
 }
 .entry-figure figcaption { font-size: 1.05rem; }
+
+/* ===== LINKS: darker blue so they pass contrast on the cream background (about 8:1) ===== */
+a       { color: #0B4A7A; }
+a:hover { color: #08365A; }
+
+/* ===== DASH DIARY BUTTON: forest green, white text (about 9:1) ===== */
+.diary-button       { background: #1E5631; color: #FFFFFF; border: none; font-weight: 700; }
+.diary-button:hover { background: #163F24; color: #FFFFFF; }
