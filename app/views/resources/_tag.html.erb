@@ -1,7 +1,2 @@
-<%# A coloured label showing the entry's life area %>
-<% if area.present? %>
-  <span class="tag tag-<%= area.parameterize %>"><%= area %></span>
-<% else %>
-  <%# Older entries made before tags existed %>
-  <span class="hint">Not set</span>
-<% end %>
+<%# VIEW – a coloured life area tag, showing YOUR name for it (colour comes from the original slot) %>
+<span class="tag tag-<%= area.parameterize %>"><%= area_label(area) %></span>
