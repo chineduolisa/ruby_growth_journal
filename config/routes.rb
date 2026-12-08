@@ -2,6 +2,8 @@ Rails.application.routes.draw do
   # Login, sign-up, log out, forgot password (Devise)
   devise_for :users
 
+  # Serves photos stored in the database (active_storage_db gem)
+  mount ActiveStorageDB::Engine => "/active_storage_db"
 
   root "resources#index"
   get "dash-diary", to: "resources#diary", as: :dash_diary

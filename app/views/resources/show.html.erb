@@ -7,18 +7,38 @@
     <div class="white-box">
       <%# When it was written %>
       <p class="hint mb-1">Written on <%= @resource.created_at.strftime("%-d %B %Y") %></p>
-      <%# The entry's life area: the tag name it was written under %>
-      <div class="mb-2"><%= render "tag", area: @resource.assignment, label: @resource.tag %></div>
+      <%# Text or Photo + the life area it was written under %>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <%= render "kind", resource: @resource %>
+        <%= render "tag", area: @resource.assignment, label: @resource.tag %>
+      </div>
       <%# How the day went %>
       <div class="mb-2"><%= render "stars", rating: @resource.rating %></div>
       <h1 class="mb-3"><%= @resource.name %></h1>
 
-      <%# The journal text, keeping the user's line breaks %>
-      <% if @resource.reflection.present? %>
+      <%# SENTIMENT: a gentle note if this was a hard day (words OR 1–2 stars), and why %>
+      <% if @resource.cause_for_concern? %>
+        <div class="care-box mb-3" role="status">
+          <p class="fw-bold mb-1"><span aria-hidden="true">💛</span> It sounds like today was hard.</p>
+          <p class="mb-0">We noticed because <%= @resource.concern_reasons.to_sentence %>. Thank you for writing it down. Be kind to yourself today, and if it would help, talk to someone you trust.</p>
+        </div>
+      <% end %>
+
+      <% if @resource.photo_entry? && @resource.photo.attached? %>
+        <%# PHOTO: tap it to open full size; the caption sits underneath %>
+        <figure class="entry-figure mb-3">
+          <%= link_to rails_blob_path(@resource.photo, disposition: "inline"), target: "_blank", rel: "noopener" do %>
+            <%= image_tag @resource.photo, alt: "Photo: #{@resource.name}", class: "entry-photo" %>
+            <span class="visually-hidden"> (opens the full-size photo in a new tab)</span>
+          <% end %>
+          <figcaption class="mt-2"><%= @resource.caption %></figcaption>
+        </figure>
+      <% elsif @resource.reflection.present? %>
+        <%# TEXT: the journal text, keeping the user's line breaks %>
         <div class="mb-3"><%= simple_format(@resource.reflection) %></div>
       <% end %>
 
-      <%# Proof link, only if it is a safe web address %>
+      <%# Proof link, only if it is a safe web address (text entries only) %>
       <% if @resource.link.to_s.start_with?("http://", "https://") %>
         <p>
           <strong>Proof link:</strong>

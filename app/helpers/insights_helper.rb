@@ -1,11 +1,9 @@
 # HELPERS for the Insights charts
 module InsightsHelper
-  # Every bubble keeps the SAME shape and line style on every chart (so colour is never the only clue)
+  # Every bubble keeps the SAME shape on every chart (so colour is never the only clue)
   SHAPES = %w[circle square triangle diamond cross].freeze
-  DASHES = [ "", "8 4", "2 4", "12 4 2 4", "4 2" ].freeze   # solid, dashed, dotted, dash-dot, short dash
 
   def chart_shape(area) = SHAPES[Resource::ASSIGNMENTS.index(area).to_i]
-  def chart_dash(area)  = DASHES[Resource::ASSIGNMENTS.index(area).to_i]
 
   # Draws a small marker shape at (x, y) in the bubble's colour, with a white edge so it stands out
   def chart_marker(shape, x, y, size: 6)

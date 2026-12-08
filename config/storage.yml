@@ -25,3 +25,8 @@ local:
 #   service: Mirror
 #   primary: local
 #   mirrors: [ amazon, google, microsoft ]
+
+
+# Photos are stored in the database (active_storage_db gem)
+db:
+  service: DB

@@ -1,0 +1,6 @@
+<%# VIEW – says whether an entry is Text or Photo (a word + an icon, never the icon alone) %>
+<% if resource.photo_entry? %>
+  <span class="kind-badge"><span aria-hidden="true">📷</span> Photo</span>
+<% else %>
+  <span class="kind-badge"><span aria-hidden="true">📝</span> Text</span>
+<% end %>

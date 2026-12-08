@@ -24,8 +24,12 @@ class ResourcesController < ApplicationController
       redirect_to root_path, notice: "That life area doesn't exist"
       return
     end
-    # Only entries written under this bubble's CURRENT name (old names live in the Dash Diary)
-    @resources = my_entries.where(assignment: @area).tagged(current_user.label_for(@area)).order(created_at: :desc)
+    # Only entries written under this bubble's CURRENT name (old names live in the Dash Diary).
+    # with_attached_photo = load every photo in ONE database trip (fast, no N+1 queries)
+    @resources = my_entries.with_attached_photo
+                           .where(assignment: @area)
+                           .tagged(current_user.label_for(@area))
+                           .order(created_at: :desc)
   end
 
   # Dash Diary: ALL my entries (old and new), newest first, with one filter per tag (capitals ignored)
@@ -35,28 +39,22 @@ class ResourcesController < ApplicationController
                       .uniq    { |tag, _area| tag.to_s.downcase }          # "Faith" and "faith" = one button
                       .sort_by { |tag, _area| tag.to_s.downcase }
     @tag       = params[:tag].presence
-    @resources = my_entries.order(created_at: :desc)
+    @resources = my_entries.with_attached_photo.order(created_at: :desc)   # photos loaded in one trip
     @resources = @resources.tagged(@tag) if @tag
   end
 
-  # 🆕 Insights: simple, accessible charts of MY current bubbles.
-  #    ?chart=bar/line/donut/scatter/table   ?view=week/all/stars/hard (bar only)
+  # Insights: simple, accessible charts of MY current bubbles.
+  #   ?chart=bar/donut/table   ?view=week/all/stars/hard (bar only)
   def insights
-    @chart = Resource::CHART_TYPES.key?(params[:chart]) ? params[:chart] : "bar"    # only the 5 real charts
+    @chart = Resource::CHART_TYPES.key?(params[:chart]) ? params[:chart] : "bar"    # only the 3 real charts
     @view  = Resource::INSIGHT_VIEWS.key?(params[:view]) ? params[:view] : "week"   # only the 4 real views
 
     case @chart
     when "bar"
       @numbers = my_entries.insights(current_user, @view)
       @max     = @view == "stars" ? 5 : [ @numbers.values.max.to_i, 1 ].max          # longest bar = 100%
-    when "line"
-      @weeks, trend = my_entries.weekly_trend(current_user)
-      @trend        = trend.sort_by { |_area, counts| -counts.sum }.first(4).to_h   # max 4 lines, so it stays readable
-      @hidden_lines = trend.size - @trend.size
     when "donut"
       @share = my_entries.bubble_counts(current_user)
-    when "scatter"
-      @points = my_entries.scatter_points(current_user)
     when "table"
       @all_numbers = Resource::INSIGHT_VIEWS.keys.index_with { |key| my_entries.insights(current_user, key) }
     end
@@ -65,8 +63,9 @@ class ResourcesController < ApplicationController
   def show
   end
 
+  # New entry: Text by default, or Photo if the Photo button was pressed (?kind=photo)
   def new
-    @resource = my_entries.new(assignment: params[:area])
+    @resource = my_entries.new(assignment: params[:area], kind: params[:kind] == "photo" ? "photo" : "text")
   end
 
   def create
@@ -108,6 +107,8 @@ class ResourcesController < ApplicationController
 
   # Allowed form fields. user_id is NOT allowed, so nobody can hand an entry to someone else.
   def resource_params
-    params.require(:resource).permit(:name, :link, :reflection, :assignment, :rating)
+    permitted = params.require(:resource).permit(:name, :link, :reflection, :caption, :assignment, :rating, :kind, :photo)
+    permitted.delete(:photo) if permitted[:photo].blank?   # editing without choosing a new photo keeps the old one
+    permitted
   end
 end

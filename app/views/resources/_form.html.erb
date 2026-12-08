@@ -1,3 +1,6 @@
+<%# VIEW – the journal entry form (new + edit). Text by default; Photo entries are simpler %>
+<% photo_mode = resource.photo_entry? %>
+
 <%# GOV.UK-style error box: only shows when saving failed %>
 <% if resource.errors.any? %>
   <div class="error-box" role="alert">
@@ -11,11 +14,34 @@
   </div>
 <% end %>
 
+<%# TEXT or PHOTO? Only when writing a NEW entry. Choose first, because switching reloads the form %>
+<% if resource.new_record? %>
+  <nav aria-label="Type of entry" class="mb-3">
+    <p class="fw-bold mb-1">Type of entry</p>
+    <p class="hint mb-2">Choose this first.</p>
+    <ul class="tag-filter">
+      <li>
+        <%= link_to new_resource_path(kind: "text", area: resource.assignment), class: "tag view-pill", aria: { current: (photo_mode ? nil : "page") } do %>
+          <span aria-hidden="true">📝</span> Text
+        <% end %>
+      </li>
+      <li>
+        <%= link_to new_resource_path(kind: "photo", area: resource.assignment), class: "tag view-pill", aria: { current: (photo_mode ? "page" : nil) } do %>
+          <span aria-hidden="true">📷</span> Photo
+        <% end %>
+      </li>
+    </ul>
+  </nav>
+<% end %>
+
 <%# Life areas for the dropdown: YOUR bubbles, shown with YOUR names (plus this entry's own area, if you've hidden it) %>
 <% area_options = Resource::ASSIGNMENTS.select { |area| current_user.my_areas.include?(area) || area == resource.assignment } %>
 
 <div class="white-box">
   <%= form_with(model: resource) do |form| %>
+    <%# Remembers whether this is a text or photo entry %>
+    <%= form.hidden_field :kind %>
+
     <%# Title box (required) %>
     <div class="mb-3">
       <%= form.label :name, class: "form-label fw-bold" %>
@@ -30,7 +56,7 @@
       <%= form.label :assignment, class: "form-label fw-bold" %>
       <p id="assignment-hint" class="hint mb-1">Which part of your life was this about?</p>
       <%= form.select :assignment,
-            area_options.map { |area| [area_label(area), area] },
+            area_options.map { |area| [ area_label(area), area ] },
             { prompt: "Choose a life area" },
             class: "form-select #{'is-invalid' if resource.errors[:assignment].any?}",
             aria: { describedby: "assignment-hint" } %>
@@ -50,19 +76,45 @@
       </div>
     </fieldset>
 
-    <%# "What happened today?" box (optional) %>
-    <div class="mb-3">
-      <%= form.label :reflection, class: "form-label fw-bold" %>
-      <p id="reflection-hint" class="hint mb-1">A few lines about your day: what you did and how it moved you forward.</p>
-      <%= form.text_area :reflection, rows: 5, class: "form-control", aria: { describedby: "reflection-hint" } %>
-    </div>
+    <% if photo_mode %>
+      <%# PHOTO ENTRY: the photo does the talking, so just a photo + a short caption %>
+      <% has_saved_photo = resource.photo.attached? && resource.photo.persisted? %>
+      <div class="mb-3">
+        <%= form.label :photo, class: "form-label fw-bold" %>
+        <p id="photo-hint" class="hint mb-1">
+          Take a photo or choose one from your phone or computer (JPG, PNG or WebP, up to 10 MB). iPhone photos work too.<%= " Only choose one if you want to replace your current photo." if has_saved_photo %>
+        </p>
+        <% if has_saved_photo %>
+          <%= image_tag resource.photo, alt: "Your current photo", class: "entry-thumb mb-2" %>
+        <% end %>
+        <%= form.file_field :photo, accept: Resource::PHOTO_TYPES.join(","),
+              class: "form-control #{'is-invalid' if resource.errors[:photo].any?}",
+              aria: { describedby: "photo-hint" } %>
+      </div>
 
-    <%# Proof link box (optional) %>
-    <div class="mb-4">
-      <%= form.label :link, "Proof link (optional)", class: "form-label fw-bold" %>
-      <p id="link-hint" class="hint mb-1">A web address that shows what you did. It must start with https://</p>
-      <%= form.url_field :link, class: "form-control", aria: { describedby: "link-hint" } %>
-    </div>
+      <div class="mb-4">
+        <%= form.label :caption, class: "form-label fw-bold" %>
+        <p id="caption-hint" class="hint mb-1">
+          A few words about the moment (up to <%= Resource::CAPTION_MAX %> characters). This is also what people using screen readers will hear about your photo.
+        </p>
+        <%= form.text_area :caption, rows: 3, maxlength: Resource::CAPTION_MAX,
+              class: "form-control #{'is-invalid' if resource.errors[:caption].any?}",
+              aria: { describedby: "caption-hint" } %>
+      </div>
+    <% else %>
+      <%# TEXT ENTRY (default): "What happened today?" + optional proof link %>
+      <div class="mb-3">
+        <%= form.label :reflection, class: "form-label fw-bold" %>
+        <p id="reflection-hint" class="hint mb-1">A few lines about your day: what you did and how it moved you forward.</p>
+        <%= form.text_area :reflection, rows: 5, class: "form-control", aria: { describedby: "reflection-hint" } %>
+      </div>
+
+      <div class="mb-4">
+        <%= form.label :link, "Proof link (optional)", class: "form-label fw-bold" %>
+        <p id="link-hint" class="hint mb-1">A web address that shows what you did. It must start with https://</p>
+        <%= form.url_field :link, class: "form-control #{'is-invalid' if resource.errors[:link].any?}", aria: { describedby: "link-hint" } %>
+      </div>
+    <% end %>
 
     <%# Save and Cancel buttons %>
     <div class="d-flex gap-2">
