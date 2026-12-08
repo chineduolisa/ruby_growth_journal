@@ -44,23 +44,17 @@ class ResourcesController < ApplicationController
   end
 
   # Insights: simple, accessible charts of MY current bubbles.
-  #   ?chart=bar/line/donut/scatter/table   ?view=week/all/stars/hard (bar only)
+  #   ?chart=bar/donut/table   ?view=week/all/stars/hard (bar only)
   def insights
-    @chart = Resource::CHART_TYPES.key?(params[:chart]) ? params[:chart] : "bar"    # only the 5 real charts
+    @chart = Resource::CHART_TYPES.key?(params[:chart]) ? params[:chart] : "bar"    # only the 3 real charts
     @view  = Resource::INSIGHT_VIEWS.key?(params[:view]) ? params[:view] : "week"   # only the 4 real views
 
     case @chart
     when "bar"
       @numbers = my_entries.insights(current_user, @view)
       @max     = @view == "stars" ? 5 : [ @numbers.values.max.to_i, 1 ].max          # longest bar = 100%
-    when "line"
-      @weeks, trend = my_entries.weekly_trend(current_user)
-      @trend        = trend.sort_by { |_area, counts| -counts.sum }.first(4).to_h   # max 4 lines, so it stays readable
-      @hidden_lines = trend.size - @trend.size
     when "donut"
       @share = my_entries.bubble_counts(current_user)
-    when "scatter"
-      @points = my_entries.scatter_points(current_user)
     when "table"
       @all_numbers = Resource::INSIGHT_VIEWS.keys.index_with { |key| my_entries.insights(current_user, key) }
     end

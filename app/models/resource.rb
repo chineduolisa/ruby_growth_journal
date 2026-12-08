@@ -22,7 +22,7 @@ class Resource < ApplicationRecord
   KINDS          = %w[text photo].freeze
   CAPTION_MAX    = 150
   PHOTO_TYPES    = %w[image/jpeg image/png image/webp].freeze
-  PHOTO_MAX_SIZE = 10.megabytes   # 🆕 iPhone photos are often 3–8 MB
+  PHOTO_MAX_SIZE = 10.megabytes   # iPhone photos are often 3–8 MB
 
   # The 4 sets of numbers for the bar chart: key => [title, simple explanation]
   INSIGHT_VIEWS = {
@@ -34,11 +34,9 @@ class Resource < ApplicationRecord
 
   # The chart buttons on the Insights page: key => [button name, the question the chart answers]
   CHART_TYPES = {
-    "bar"     => [ "Bar",     "How do my bubbles compare?" ],
-    "line"    => [ "Line",    "How has each bubble changed over the last 6 weeks?" ],
-    "donut"   => [ "Donut",   "What share of all my entries does each bubble have?" ],
-    "scatter" => [ "Scatter", "Do the bubbles I write about most also have my best days?" ],
-    "table"   => [ "Table",   "All the numbers, in one table." ]
+    "bar"   => [ "Bar",   "How do my bubbles compare?" ],
+    "donut" => [ "Donut", "What share of all my entries does each bubble have?" ],
+    "table" => [ "Table", "All the numbers, in one table." ]
   }
 
   # ---------- Rules ----------
@@ -196,26 +194,6 @@ class Resource < ApplicationRecord
     end
   end
 
-  # LINE: entries per week for the last 6 weeks, one list per bubble (oldest week first)
-  def self.weekly_trend(user, weeks: 6)
-    starts = (0...weeks).map { |i| (weeks - 1 - i).weeks.ago.beginning_of_week }
-    rows   = where(created_at: starts.first..).pluck(:assignment, :tag, :created_at)
-    series = user.my_areas.index_with do |area|
-      label = user.label_for(area).downcase
-      starts.map do |start|
-        rows.count { |a, tag, at| a == area && tag.to_s.downcase == label && at >= start && at < start + 1.week }
-      end
-    end
-    [ starts, series ]
-  end
-
-  # SCATTER: one point per bubble → [all-time entries, average stars]
-  def self.scatter_points(user)
-    totals = bubble_counts(user)
-    stars  = insights(user, "stars")
-    user.my_areas.index_with { |area| [ totals[area], stars[area] ] }
-  end
-
   # Turns a web address word like "family-and-friends" back into "Family and friends".
   def self.area_from_slug(slug)
     ASSIGNMENTS.find { |area| area.parameterize == slug }
@@ -244,9 +222,9 @@ class Resource < ApplicationRecord
     if !photo.attached?
       errors.add(:photo, "must be chosen")
     elsif !photo.content_type.in?(PHOTO_TYPES)
-      errors.add(:photo, "must be a JPG, PNG or WebP image (iPhone photos are converted to JPG automatically)")   # 🆕
+      errors.add(:photo, "must be a JPG, PNG or WebP image (iPhone photos are converted to JPG automatically)")
     elsif photo.byte_size > PHOTO_MAX_SIZE
-      errors.add(:photo, "must be smaller than 10 MB")   # 🆕
+      errors.add(:photo, "must be smaller than 10 MB")
     end
   end
-end
+end 

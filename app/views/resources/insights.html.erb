@@ -10,13 +10,12 @@
   <summary>What is this page?</summary>
   <p class="mt-2 mb-0">
     This page turns your journal into simple charts. Press a chart button to see your bubbles in a different way:
-    <strong>Bar</strong> compares bubbles, <strong>Line</strong> shows change over time,
-    <strong>Donut</strong> shows each bubble's share, <strong>Scatter</strong> compares how much you write with how your days went,
+    <strong>Bar</strong> compares bubbles, <strong>Donut</strong> shows each bubble's share,
     and <strong>Table</strong> shows every number. Only you can see this page.
   </p>
 </details>
 
-<%# 🆕 Row 1: chart buttons %>
+<%# Row 1: chart buttons %>
 <nav aria-label="Choose a chart" class="mb-3">
   <p class="fw-bold mb-2">Chart</p>
   <ul class="tag-filter">
@@ -38,7 +37,7 @@
   </nav>
 <% end %>
 
-<%# The chosen chart (each one lives in its own partial: _chart_bar, _chart_line, …) %>
+<%# The chosen chart (each one lives in its own partial: _chart_bar, _chart_donut, _chart_table) %>
 <section class="white-box mt-3" aria-labelledby="chart-heading">
   <h2 id="chart-heading" class="h4 mb-1"><%= question %></h2>
   <%= render "chart_#{@chart}" %>
