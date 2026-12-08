@@ -13,6 +13,10 @@ class User < ApplicationRecord
          :validatable, :trackable, :lockable, :timeoutable
 
 
+  # Longest bubble name allowed, so every bubble looks neat
+  BUBBLE_NAME_MAX = 20
+
+
   # Each user has their OWN entries. Deleting the account deletes their entries too.
   has_many :resources, dependent: :destroy
 
@@ -21,32 +25,70 @@ class User < ApplicationRecord
   validates :name, presence: true, length: { maximum: 50 }
 
 
-  # Chosen bubbles and focal point must make sense
-  validate :areas_and_focal_point_must_be_valid
+  # Tidy the bubble names before checking them
+  before_validation :tidy_bubble_names
 
 
-  # The life areas this user chose, always in the compass's usual order
+  # Chosen bubbles, bubble names and focal point must all make sense
+  validate :bubbles_must_be_valid
+
+
+  # The life areas this user shows, always in the compass's usual order
   def my_areas
     Resource::ASSIGNMENTS & areas.to_a
+  end
+
+
+  # The name this user sees for a life area: their own name, or the original
+  def label_for(area)
+    area_labels.to_h[area].presence || area
+  end
+
+
+  # Back to the original 5 bubbles with their original names
+  def reset_bubbles!
+    update!(areas: Resource::ASSIGNMENTS, area_labels: {}, focal_point: nil)
   end
 
 
   private
 
 
-  def areas_and_focal_point_must_be_valid
+  # Removes extra spaces; a blank name (or the original name) just means "use the original"
+  def tidy_bubble_names
+    self.area_labels = area_labels.to_h
+                                  .transform_values { |label| label.to_s.squish }
+                                  .reject { |area, label| label.blank? || label == area }
+  end
+
+
+  def bubbles_must_be_valid
     chosen = areas.to_a.reject(&:blank?)
 
 
     if chosen.empty?
-      errors.add(:areas, "must include at least one life area")
+      errors.add(:base, "Choose at least one bubble")
     elsif (chosen - Resource::ASSIGNMENTS).any?
-      errors.add(:areas, "can only be the five life areas")   # stops made-up areas
+      errors.add(:base, "You can only choose from the five bubbles")   # stops made-up areas
     end
 
 
+    if (area_labels.keys - Resource::ASSIGNMENTS).any?
+      errors.add(:base, "You can only rename the five bubbles")       # stops made-up slots
+    end
+
+
+    if area_labels.values.any? { |label| label.length > BUBBLE_NAME_MAX }
+      errors.add(:base, "Bubble names can be up to #{BUBBLE_NAME_MAX} characters")
+    end
+
+
+    names = Resource::ASSIGNMENTS.map { |area| label_for(area).downcase }
+    errors.add(:base, "Each bubble needs a different name") if names.uniq.size < names.size
+
+
     if focal_point.present? && !chosen.include?(focal_point)
-      errors.add(:focal_point, "must be one of the life areas you chose")
+      errors.add(:focal_point, "must be one of the bubbles you chose")
     end
   end
 end
