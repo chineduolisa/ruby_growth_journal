@@ -1,0 +1,27 @@
+<%# CHART – BAR: compares bubbles. Starts at 0, value label on every bar %>
+<% title, explanation = Resource::INSIGHT_VIEWS[@view] %>
+<% show_value = ->(value) { @view == "stars" ? "#{value} of 5" : value.to_s } %>
+<p class="hint mb-3"><strong><%= title %>:</strong> <%= explanation %> Bars start at 0.</p>
+
+<% if @numbers.values.all?(&:zero?) %>
+  <p class="mb-0">Nothing to show yet. <%= link_to "Write an entry", new_resource_path %> and come back.</p>
+<% else %>
+  <% top = @numbers.max_by { |_area, value| value } %>
+  <% low = @numbers.min_by { |_area, value| value } %>
+  <p class="insight-line">
+    <strong>Highest:</strong> <%= area_label(top[0]) %> (<%= show_value.(top[1]) %>)
+    · <strong>Lowest:</strong> <%= area_label(low[0]) %> (<%= show_value.(low[1]) %>)
+  </p>
+
+  <ul class="bar-chart">
+    <% @numbers.each do |area, value| %>
+      <li class="bar-row area-<%= area.parameterize %>">
+        <span class="bar-label"><%= area_label(area) %></span>
+        <span class="bar-track" aria-hidden="true">
+          <span class="bar-fill" style="width: <%= (value.to_f / @max * 100).round %>%"></span>
+        </span>
+        <span class="bar-value"><%= show_value.(value) %></span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

@@ -1,0 +1,45 @@
+<%# VIEW – Insights: press a button and the chart changes (no dropdowns, no JavaScript) %>
+<% content_for :title, "Insights – The Assignment" %>
+<% _name, question = Resource::CHART_TYPES[@chart] %>
+
+<%= link_to "Back to my journal", root_path %>
+<h1 class="mt-3 mb-2">Insights</h1>
+
+<%# Small button: opens a very simple explanation %>
+<details class="help-box mb-4">
+  <summary>What is this page?</summary>
+  <p class="mt-2 mb-0">
+    This page turns your journal into simple charts. Press a chart button to see your bubbles in a different way:
+    <strong>Bar</strong> compares bubbles, <strong>Line</strong> shows change over time,
+    <strong>Donut</strong> shows each bubble's share, <strong>Scatter</strong> compares how much you write with how your days went,
+    and <strong>Table</strong> shows every number. Only you can see this page.
+  </p>
+</details>
+
+<%# 🆕 Row 1: chart buttons %>
+<nav aria-label="Choose a chart" class="mb-3">
+  <p class="fw-bold mb-2">Chart</p>
+  <ul class="tag-filter">
+    <% Resource::CHART_TYPES.each do |key, (name, _)| %>
+      <li><%= link_to name, insights_path(chart: key, view: @view), class: "tag view-pill", aria: { current: (@chart == key ? "page" : nil) } %></li>
+    <% end %>
+  </ul>
+</nav>
+
+<%# Row 2: which numbers (only the bar chart uses these) %>
+<% if @chart == "bar" %>
+  <nav aria-label="Choose the numbers" class="mb-3">
+    <p class="fw-bold mb-2">Numbers</p>
+    <ul class="tag-filter">
+      <% Resource::INSIGHT_VIEWS.each do |key, (name, _)| %>
+        <li><%= link_to name, insights_path(chart: "bar", view: key), class: "tag view-pill", aria: { current: (@view == key ? "page" : nil) } %></li>
+      <% end %>
+    </ul>
+  </nav>
+<% end %>
+
+<%# The chosen chart (each one lives in its own partial: _chart_bar, _chart_line, …) %>
+<section class="white-box mt-3" aria-labelledby="chart-heading">
+  <h2 id="chart-heading" class="h4 mb-1"><%= question %></h2>
+  <%= render "chart_#{@chart}" %>
+</section>

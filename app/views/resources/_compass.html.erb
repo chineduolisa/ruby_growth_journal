@@ -6,13 +6,21 @@
 <% total   = compass.size %>
 
 <section class="white-box mb-4" aria-labelledby="compass-heading">
-  <%# Heading on the left, Dash Diary button on the right %>
+  <%# Heading on the left, Insights + Dash Diary buttons on the right %>
   <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
     <div>
       <h2 id="compass-heading" class="h4 mb-1">Your Purpose Compass</h2>
       <p class="hint mb-0">This week. Dashed bubbles need the most attention.</p>
     </div>
-    <%= link_to "Dash Diary", dash_diary_path, class: "btn btn-outline-secondary btn-sm" %>
+    <div class="d-flex gap-2">
+      <%# 🆕 Insights button: chart icon (decoration only) + the word, so it's clear to everyone %>
+      <%= link_to insights_path, class: "btn btn-outline-secondary btn-sm" do %>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="me-1">
+          <rect x="1" y="9" width="3" height="6"/><rect x="6.5" y="5" width="3" height="10"/><rect x="12" y="1" width="3" height="14"/>
+        </svg>Insights
+      <% end %>
+      <%= link_to "Dash Diary", dash_diary_path, class: "btn btn-outline-secondary btn-sm" %>
+    </div>
   </div>
 
   <%# Your focal point in words, so it's clear without relying on colour %>

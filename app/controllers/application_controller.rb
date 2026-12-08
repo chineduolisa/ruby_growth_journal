@@ -18,13 +18,13 @@ class ApplicationController < ActionController::Base
 
   private
 
-   # After logging in: brand-new users set up their compass first, everyone else goes home
+  # After logging in: brand-new users set up their compass first, everyone else goes home
   def after_sign_in_path_for(user)
     user.set_up? ? super : edit_settings_path
   end
 
   def configure_permitted_parameters
-    devise_parameter_sanitizer.permit(:sign_up, keys: [:name])
-    devise_parameter_sanitizer.permit(:account_update, keys: [:name, :focal_point])
+    devise_parameter_sanitizer.permit(:sign_up, keys: [ :name ])
+    devise_parameter_sanitizer.permit(:account_update, keys: [ :name, :focal_point ])
   end
 end

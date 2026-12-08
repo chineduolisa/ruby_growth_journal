@@ -2,6 +2,6 @@
 class AddAreasToUsers < ActiveRecord::Migration[8.1]
   def change
     add_column :users, :areas, :string, array: true,
-               default: ["Family and friends", "Wellbeing", "Health", "Money", "Work"]
+               default: [ "Family and friends", "Wellbeing", "Health", "Money", "Work" ]
   end
 end

@@ -1,0 +1,60 @@
+<%# CHART – LINE: change over the last 6 weeks. Max 4 lines, each with its own marker shape AND line style %>
+<p class="hint mb-3">Entries per week. Each line is a bubble, with its own shape and line style, so you don't need to tell colours apart.</p>
+
+<% if @trend.empty? || @trend.values.flatten.all?(&:zero?) %>
+  <p class="mb-0">Nothing to show yet. Write a few entries over the coming weeks and your lines will appear.</p>
+<% else %>
+  <% w = 680; h = 300; left = 44; right = 160; top = 20; bottom = 44 %>
+  <% plot_w = w - left - right; plot_h = h - top - bottom %>
+  <% raw_max = [@trend.values.flatten.max.to_i, 1].max %>
+  <% step    = [(raw_max / 4.0).ceil, 1].max %>
+  <% top_val = (raw_max.to_f / step).ceil * step %>
+  <% x = ->(i) { left + i * plot_w / [@weeks.size - 1, 1].max.to_f } %>
+  <% y = ->(v) { top + plot_h - (v.to_f / top_val * plot_h) } %>
+
+  <svg viewBox="0 0 <%= w %> <%= h %>" class="chart-svg" role="img" aria-labelledby="line-title line-desc">
+    <title id="line-title">Entries per week over the last 6 weeks</title>
+    <desc id="line-desc">
+      <%= @trend.map { |area, counts| "#{area_label(area)}: #{counts.join(', ')}" }.join(". ") %>.
+      Weeks starting <%= @weeks.map { |d| d.strftime("%-d %b") }.join(", ") %>.
+    </desc>
+
+    <%# Grid lines + numbers on the left (starting at 0) %>
+    <% (0..top_val).step(step).each do |tick| %>
+      <line class="grid" x1="<%= left %>" x2="<%= left + plot_w %>" y1="<%= y.(tick).round(1) %>" y2="<%= y.(tick).round(1) %>"/>
+      <text x="<%= left - 8 %>" y="<%= (y.(tick) + 4).round(1) %>" text-anchor="end"><%= tick %></text>
+    <% end %>
+
+    <%# Week labels along the bottom %>
+    <% @weeks.each_with_index do |week, i| %>
+      <text x="<%= x.(i).round(1) %>" y="<%= h - bottom + 20 %>" text-anchor="middle"><%= week.strftime("%-d %b") %></text>
+    <% end %>
+    <text class="axis-title" x="<%= left + plot_w / 2 %>" y="<%= h - 6 %>" text-anchor="middle">Week starting</text>
+
+    <%# One line per bubble: colour + its own dash style + its own marker shape + its name at the end %>
+    <% @trend.each do |area, counts| %>
+      <g class="area-<%= area.parameterize %> chart-ink">
+        <polyline points="<%= counts.each_with_index.map { |v, i| "#{x.(i).round(1)},#{y.(v).round(1)}" }.join(' ') %>"
+                  fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="<%= chart_dash(area) %>"/>
+        <% counts.each_with_index do |v, i| %><%= chart_marker(chart_shape(area), x.(i), y.(v)) %><% end %>
+        <text class="series-label" x="<%= (x.(counts.size - 1) + 14).round(1) %>" y="<%= (y.(counts.last) + 4).round(1) %>"><%= area_label(area) %></text>
+      </g>
+    <% end %>
+  </svg>
+
+  <%# Key: line style + marker + name, written out %>
+  <ul class="chart-legend mt-3">
+    <% @trend.each do |area, counts| %>
+      <li class="area-<%= area.parameterize %>">
+        <svg class="legend-key" viewBox="0 0 32 16" aria-hidden="true">
+          <line x1="0" y1="8" x2="32" y2="8" stroke="currentColor" stroke-width="3" stroke-dasharray="<%= chart_dash(area) %>"/>
+          <%= chart_marker(chart_shape(area), 16, 8, size: 4) %>
+        </svg>
+        <%= area_label(area) %>: <%= pluralize(counts.sum, "entry") %> in 6 weeks
+      </li>
+    <% end %>
+  </ul>
+  <% if @hidden_lines.to_i > 0 %>
+    <p class="hint mt-2 mb-0">Showing your 4 busiest bubbles so the chart stays easy to read. See every bubble in the Table.</p>
+  <% end %>
+<% end %>
