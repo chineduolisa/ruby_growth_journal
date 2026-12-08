@@ -1,21 +1,29 @@
-<%# VIEW – Dash Diary: every entry, newest first %>
+<%# VIEW – Dash Diary: all my entries, newest first, filterable by tag (old names included) %>
 <% content_for :title, "Dash Diary – The Assignment" %>
 
+<%= link_to "Back to my journal", root_path %>
 
-<%= link_to "Back to my journal", root_path, class: "d-inline-block mb-3" %>
-
-
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
   <h1 class="mb-0">Dash Diary</h1>
   <%= link_to "New journal entry", new_resource_path, class: "btn gold-button" %>
 </div>
-<p class="hint">All your entries, newest first.</p>
+<p class="hint mt-2 mb-3">All your entries, newest first. Filter by tag, including names you've changed.</p>
 
+<%# Filter buttons: one per tag you've ever used. aria-current tells screen readers which one is on %>
+<nav aria-label="Filter by tag" class="mb-4">
+  <ul class="tag-filter">
+    <li><%= link_to "All", dash_diary_path, class: "tag tag-all", aria: { current: (@tag.nil? ? "page" : nil) } %></li>
+    <% @tags.each do |tag, area| %>
+      <%# 🆕 casecmp? = "the same, ignoring capitals", so "faith" still highlights the "Faith" button %>
+      <li><%= link_to tag, dash_diary_path(tag: tag), class: "tag tag-#{area.parameterize}", aria: { current: (@tag.to_s.casecmp?(tag.to_s) ? "page" : nil) } %></li>
+    <% end %>
+  </ul>
+</nav>
 
-<% if @resources.empty? %>
-  <div class="white-box">No entries yet. Write your first one.</div>
-<% else %>
+<% if @resources.any? %>
   <ul class="entry-list">
     <%= render partial: "entry_card", collection: @resources, as: :resource %>
   </ul>
+<% else %>
+  <p>No entries here yet. <%= link_to "Write one", new_resource_path %>.</p>
 <% end %>

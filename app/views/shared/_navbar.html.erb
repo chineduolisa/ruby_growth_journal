@@ -1,8 +1,6 @@
-<%# VIEW – top bar: logo button, my message, new entry button %>
+<%# VIEW – top bar: logo (takes you home), my message, and the account buttons %>
 <nav class="top-bar" aria-label="Main">
   <div class="container d-flex justify-content-between align-items-center gap-3">
-
-
     <%# Logo button: takes you to the home page %>
     <%= link_to root_path, class: "logo-button", aria: { label: "The Assignment, go to home page" } do %>
       <%= image_tag "/logo.svg", alt: "", width: 44, height: 44, class: "logo" %>
@@ -10,17 +8,25 @@
     <% end %>
 
 
-    <%# My message, in the middle (on bigger screens) %>
+    <%# My message (big screens) %>
     <p class="top-quote mb-0 d-none d-lg-block">"Every person has an assignment attached to their life."</p>
 
 
-    <%# Gold button to write a new entry %>
-    <%= link_to "New journal entry", new_resource_path, class: "btn gold-button" %>
+    <%# Only when logged in: Hello, name + New entry + Log out %>
+    <% if user_signed_in? %>
+      <div class="d-flex align-items-center gap-3">
+        <span class="hello-user">Hello, <%= current_user.name %></span>
+        <%= link_to "New journal entry", new_resource_path, class: "btn gold-button" %>
+         <%= link_to "Settings", edit_settings_path, class: "btn btn-outline-light btn-sm" %>
+        <%= button_to "Log out", destroy_user_session_path, method: :delete,
+                      class: "btn btn-outline-light btn-sm", form: { class: "m-0" } %>
+      </div>
+    <% end %>
   </div>
 
 
-  <%# On phones and small screens, the message gets its own line underneath %>
-  <div class="container d-lg-none mt-2">
-    <p class="top-quote mb-0">"Every person has an assignment attached to their life."</p>
+  <%# My message (small screens: underneath) %>
+  <div class="container d-lg-none">
+    <p class="top-quote mb-0 mt-2">"Every person has an assignment attached to their life."</p>
   </div>
 </nav>

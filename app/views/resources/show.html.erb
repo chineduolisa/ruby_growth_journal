@@ -1,25 +1,22 @@
 <% content_for :title, "#{@resource.name} – The Assignment" %>
 
-
 <div class="row justify-content-center">
   <div class="col-lg-8">
     <%= link_to "Back to my journal", root_path, class: "d-inline-block mb-3" %>
 
-
     <div class="white-box">
       <%# When it was written %>
       <p class="hint mb-1">Written on <%= @resource.created_at.strftime("%-d %B %Y") %></p>
-      <%# The entry's life area %>
-      <div class="mb-2"><%= render "tag", area: @resource.assignment %></div>
+      <%# The entry's life area: the tag name it was written under %>
+      <div class="mb-2"><%= render "tag", area: @resource.assignment, label: @resource.tag %></div>
       <%# How the day went %>
       <div class="mb-2"><%= render "stars", rating: @resource.rating %></div>
       <h1 class="mb-3"><%= @resource.name %></h1>
 
-            <%# The journal text, keeping the user's line breaks %>
+      <%# The journal text, keeping the user's line breaks %>
       <% if @resource.reflection.present? %>
         <div class="mb-3"><%= simple_format(@resource.reflection) %></div>
       <% end %>
-
 
       <%# Proof link, only if it is a safe web address %>
       <% if @resource.link.to_s.start_with?("http://", "https://") %>
@@ -30,7 +27,6 @@
           <% end %>
         </p>
       <% end %>
-
 
       <%# Edit and Delete buttons %>
       <div class="d-flex gap-2 mt-4">

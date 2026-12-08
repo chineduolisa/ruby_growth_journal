@@ -1,21 +1,18 @@
-<%# VIEW – every entry for one life area %>
-<% content_for :title, "#{@area} – The Assignment" %>
+<%# VIEW – one life area page, e.g. /areas/wellbeing (shows YOUR name for it) %>
+<% content_for :title, area_label(@area) %>
 
+<%= link_to "Back to my journal", root_path %>
 
-<%= link_to "Back to my journal", root_path, class: "d-inline-block mb-3" %>
-
-
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-  <h1 class="mb-0"><%= @area %></h1>
-  <%= link_to "Write a #{@area} entry", new_resource_path(area: @area), class: "btn gold-button" %>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+  <h1 class="mb-0"><%= area_label(@area) %></h1>
+  <%= link_to "Write a #{area_label(@area)} entry", new_resource_path(area: @area), class: "btn gold-button" %>
 </div>
-<p class="hint"><%= pluralize(@resources.size, "entry") %>, newest first.</p>
+<p class="hint mt-2 mb-4"><%= pluralize(@resources.size, "entry") %>, newest first.</p>
 
-
-<% if @resources.empty? %>
-  <div class="white-box">No <%= @area %> entries yet. This is a good place to start.</div>
-<% else %>
+<% if @resources.any? %>
   <ul class="entry-list">
     <%= render partial: "entry_card", collection: @resources, as: :resource %>
   </ul>
+<% else %>
+  <p>No entries here yet. <%= link_to "Write your first one", new_resource_path(area: @area) %>.</p>
 <% end %>
