@@ -484,3 +484,14 @@ textarea:focus-visible,
   font-size: 0.85rem;
   font-weight: 700;
 }
+
+/* ===== AREAS THAT NEED CARE ===== */
+.care-list { list-style: none; padding: 0; display: grid; gap: 0.9rem; }
+.care-list li {
+  display: grid;
+  gap: 0.25rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid #E5E1D8;
+}
+.care-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.care-list .tag { justify-self: start; }   /* tag stays its own size */

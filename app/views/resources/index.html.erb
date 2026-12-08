@@ -9,6 +9,9 @@
 <%# The Purpose Compass %>
 <%= render "compass", compass: @compass, attention: @attention %>
 
+<%# 🆕 SENTIMENT: support (only after several hard days) + areas that need care %>
+<%= render "care", care: @care, support: @support %>
+
 <%# Life area bubbles: one per area YOU chose, with YOUR names %>
 <section aria-labelledby="areas-heading">
   <h2 id="areas-heading" class="h4">Your life areas</h2>

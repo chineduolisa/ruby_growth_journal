@@ -8,11 +8,13 @@ class ResourcesController < ApplicationController
     redirect_to root_path, alert: "That journal entry doesn't exist."
   end
 
-  # Home: the compass + life area bubbles (my chosen bubbles, counted under their CURRENT names)
+  # Home: the compass + life area bubbles + gentle care (my entries only)
   def index
     @compass   = my_entries.bubble_counts(current_user, within: Time.current.all_week)
     @attention = Resource.needs_attention(@compass)
     @totals    = my_entries.bubble_counts(current_user)
+    @care      = my_entries.care_list(current_user)   # 🆕 "Areas that need care"
+    @support   = my_entries.needs_support?            # 🆕 3+ hard days this week?
   end
 
   # One life area page, e.g. /areas/money

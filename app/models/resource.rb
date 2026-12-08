@@ -94,6 +94,41 @@ class Resource < ApplicationRecord
     user.my_areas.index_with { |area| counts[[area, user.label_for(area).downcase]] }
   end
 
+  # ---------- 🆕 Care ----------
+
+  # Small "areas that need care" list for the home page (max 3), each with ONE tiny next step
+  def self.care_list(user)
+    week  = Time.current.all_week
+    items = []
+
+    user.my_areas.each do |area|
+      label  = user.label_for(area)
+      mine   = where(assignment: area).tagged(label)          # only entries under the bubble's current name
+      recent = mine.where(created_at: week)
+
+      if area == user.focal_point && recent.none?
+        items << { area: area, reason: "Your focal point, #{label}, has no entries this week.",
+                   step: "Do one small thing for #{label} today, then write about it." }
+      elsif recent.concerning.count >= 2
+        items << { area: area, reason: "#{label} has had a few hard days this week.",
+                   step: "Write down one small thing that went okay in #{label}." }
+      elsif recent.any? && recent.average(:rating).to_f <= LOW_STARS
+        items << { area: area, reason: "Your #{label} days have been rated low this week.",
+                   step: "Pick one thing that would make tomorrow a 3-star #{label} day." }
+      elsif mine.where(created_at: 2.weeks.ago..).none?
+        items << { area: area, reason: "You haven't written about #{label} for 2 weeks.",
+                   step: "Spend 5 minutes on #{label} today." }
+      end
+    end
+
+    items.first(3)   # never more than 3, so it stays gentle
+  end
+
+  # 🆕 3 or more hard entries in the last 7 days → gently show where to find support
+  def self.needs_support?
+    where(created_at: 7.days.ago..).concerning.count >= 3
+  end
+
   # Turns a web address word like "family-and-friends" back into "Family and friends".
   def self.area_from_slug(slug)
     ASSIGNMENTS.find { |area| area.parameterize == slug }
