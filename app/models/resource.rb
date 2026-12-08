@@ -9,6 +9,19 @@ class Resource < ApplicationRecord
   # Where each life area sits on the compass (degrees clockwise from North).
   COMPASS_ANGLES = { "Family and friends" => 60, "Wellbeing" => 120, "Health" => 180, "Money" => 240, "Work" => 300 }
 
+  # 1 or 2 stars counts as a hard day
+  LOW_STARS = 2
+
+  # The 4 ways to view your bubbles on the Insights page: key => [title, simple explanation]
+  INSIGHT_VIEWS = {
+    "week"  => ["This week",     "How many entries you wrote in each bubble this week (Monday to today)."],
+    "all"   => ["All time",      "Every entry you've ever written in each bubble."],
+    "stars" => ["Average stars", "How your days went on average, out of 5 stars. 0 means no entries yet."],
+    "hard"  => ["Hard days",     "Entries where your words sounded low or you gave 1–2 stars, in the last 30 days."]
+  }
+
+  # ---------- Rules ----------
+
   # Every entry needs a title. Spaces alone don't count.
   # Max 100 characters so long titles can't break the layout (BUG-01 fix).
   validates :name, presence: true, length: { maximum: 100 }
@@ -19,11 +32,53 @@ class Resource < ApplicationRecord
   # Star rating: How was your day? Must be 1 to 5 stars.
   validates :rating, inclusion: { in: 1..5, message: "must be chosen (1 to 5 stars)" }
 
+  # SECURITY: Proof link is optional, but if given it must be a real web address (blocks "javascript:" tricks)
+  validates :link, format: { with: %r{\Ahttps?://\S+\z}i,
+                             message: "must be a web address starting with https://" },
+                   allow_blank: true
+
   # Stamp the tag name the entry was written under (kept even if the bubble is renamed later)
   before_save :remember_tag
 
-  # 🆕 Entries with this tag, ignoring capital letters ("Faith" = "faith")
+  # Read the words and stamp a mood: "positive", "neutral" or "negative"
+  before_save :remember_mood
+
+  # Entries with this tag, ignoring capital letters ("Faith" = "faith")
   scope :tagged, ->(tag) { where("LOWER(resources.tag) = ?", tag.to_s.downcase) }
+
+  # Hard days: negative words OR 1–2 stars
+  scope :concerning, -> { where(mood: "negative").or(where(rating: ..LOW_STARS)) }
+
+  # ---------- Sentiment ----------
+
+  # The word-reader, loaded once and reused (loading its dictionary is slow)
+  def self.mood_reader
+    @mood_reader ||= Sentimental.new.tap do |reader|
+      reader.load_defaults
+      reader.threshold = 0.1   # how sure it must be before saying positive/negative
+    end
+  end
+
+  # What the words say about the day: "positive", "neutral" or "negative"
+  def detect_mood
+    text = [name, reflection].compact_blank.join(". ")
+    self.class.mood_reader.sentiment(text).to_s
+  end
+
+  # Is this entry a cause for concern? (either signal is enough)
+  def cause_for_concern?
+    mood == "negative" || rating.to_i.between?(1, LOW_STARS)
+  end
+
+  # Why it was flagged, in plain words (so the app is honest about it)
+  def concern_reasons
+    reasons = []
+    reasons << "your words sounded low" if mood == "negative"
+    reasons << "you rated the day #{rating} #{'star'.pluralize(rating)}" if rating.to_i.between?(1, LOW_STARS)
+    reasons
+  end
+
+  # ---------- Counts ----------
 
   # This week's entries per life area, e.g. {"Health" => 2, "Money" => 0, ...}
   def self.compass
@@ -43,7 +98,7 @@ class Resource < ApplicationRecord
     ASSIGNMENTS.index_with { |area| counts.fetch(area, 0) }
   end
 
-  # 🆕 Counts per bubble, ONLY for entries written under the bubble's CURRENT name (capitals ignored).
+  # Counts per bubble, ONLY for entries written under the bubble's CURRENT name (capitals ignored).
   # Rename Wellbeing → Faith and the old "Wellbeing" entries leave the bubble (they live on in the Dash Diary).
   def self.bubble_counts(user, within: nil)
     scope  = within ? where(created_at: within) : all
@@ -54,15 +109,42 @@ class Resource < ApplicationRecord
     user.my_areas.index_with { |area| counts[[area, user.label_for(area).downcase]] }
   end
 
-    # ---------- Insights ----------
+  # ---------- Care ----------
 
-  # The 4 ways to view your bubbles on the Insights page: key => [title, simple explanation]
-  INSIGHT_VIEWS = {
-    "week"  => ["This week",     "How many entries you wrote in each bubble this week (Monday to today)."],
-    "all"   => ["All time",      "Every entry you've ever written in each bubble."],
-    "stars" => ["Average stars", "How your days went on average, out of 5 stars. 0 means no entries yet."],
-    "hard"  => ["Hard days",     "Entries where your words sounded low or you gave 1–2 stars, in the last 30 days."]
-  }
+  # Small "areas that need care" list for the home page (max 3), each with ONE tiny next step
+  def self.care_list(user)
+    week  = Time.current.all_week
+    items = []
+
+    user.my_areas.each do |area|
+      label  = user.label_for(area)
+      mine   = where(assignment: area).tagged(label)          # only entries under the bubble's current name
+      recent = mine.where(created_at: week)
+
+      if area == user.focal_point && recent.none?
+        items << { area: area, reason: "Your focal point, #{label}, has no entries this week.",
+                   step: "Do one small thing for #{label} today, then write about it." }
+      elsif recent.concerning.count >= 2
+        items << { area: area, reason: "#{label} has had a few hard days this week.",
+                   step: "Write down one small thing that went okay in #{label}." }
+      elsif recent.any? && recent.average(:rating).to_f <= LOW_STARS
+        items << { area: area, reason: "Your #{label} days have been rated low this week.",
+                   step: "Pick one thing that would make tomorrow a 3-star #{label} day." }
+      elsif mine.where(created_at: 2.weeks.ago..).none?
+        items << { area: area, reason: "You haven't written about #{label} for 2 weeks.",
+                   step: "Spend 5 minutes on #{label} today." }
+      end
+    end
+
+    items.first(3)   # never more than 3, so it stays gentle
+  end
+
+  # 3 or more hard entries in the last 7 days → gently show where to find support
+  def self.needs_support?
+    where(created_at: 7.days.ago..).concerning.count >= 3
+  end
+
+  # ---------- Insights ----------
 
   # One number per CURRENT bubble (current names only), for the chosen view
   def self.insights(user, view)
@@ -75,7 +157,7 @@ class Resource < ApplicationRecord
       user.my_areas.index_with { |area| where(assignment: area).tagged(user.label_for(area)).where(created_at: 30.days.ago..).concerning.count }
     end
   end
-  
+
   # Turns a web address word like "family-and-friends" back into "Family and friends".
   def self.area_from_slug(slug)
     ASSIGNMENTS.find { |area| area.parameterize == slug }
@@ -88,5 +170,9 @@ class Resource < ApplicationRecord
   def remember_tag
     self.tag = user.label_for(assignment) if tag.blank? || will_save_change_to_assignment?
   end
+
+  # Re-read the mood only when the words change (or it's never been read)
+  def remember_mood
+    self.mood = detect_mood if mood.blank? || will_save_change_to_name? || will_save_change_to_reflection?
+  end
 end
-  
