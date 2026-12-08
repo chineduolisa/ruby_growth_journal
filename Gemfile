@@ -69,3 +69,5 @@ group :test do
 end
 
 gem "devise"
+
+gem "active_storage_db"
