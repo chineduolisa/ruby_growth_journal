@@ -1,7 +1,7 @@
 # CONTROLLER – every journal page. You must be logged in,
 # and you can only ever see, edit or delete YOUR OWN entries.
 class ResourcesController < ApplicationController
-  before_action :set_resource, only: [:show, :edit, :update, :destroy]
+  before_action :set_resource, only: [ :show, :edit, :update, :destroy ]
 
   # SECURITY: someone else's entry (or one that doesn't exist) looks exactly the same: "doesn't exist"
   rescue_from ActiveRecord::RecordNotFound do
@@ -13,8 +13,8 @@ class ResourcesController < ApplicationController
     @compass   = my_entries.bubble_counts(current_user, within: Time.current.all_week)
     @attention = Resource.needs_attention(@compass)
     @totals    = my_entries.bubble_counts(current_user)
-    @care      = my_entries.care_list(current_user)   # 🆕 "Areas that need care"
-    @support   = my_entries.needs_support?            # 🆕 3+ hard days this week?
+    @care      = my_entries.care_list(current_user)   # "Areas that need care"
+    @support   = my_entries.needs_support?            # 3+ hard days this week?
   end
 
   # One life area page, e.g. /areas/money
@@ -39,11 +39,27 @@ class ResourcesController < ApplicationController
     @resources = @resources.tagged(@tag) if @tag
   end
 
-  # 🆕 Insights: simple charts of MY current bubbles. ?view=week / all / stars / hard
+  # 🆕 Insights: simple, accessible charts of MY current bubbles.
+  #    ?chart=bar/line/donut/scatter/table   ?view=week/all/stars/hard (bar only)
   def insights
-    @view    = Resource::INSIGHT_VIEWS.key?(params[:view]) ? params[:view] : "week"   # only allow the 4 real views
-    @numbers = my_entries.insights(current_user, @view)
-    @max     = @view == "stars" ? 5 : [@numbers.values.max.to_i, 1].max                # longest bar = 100%
+    @chart = Resource::CHART_TYPES.key?(params[:chart]) ? params[:chart] : "bar"    # only the 5 real charts
+    @view  = Resource::INSIGHT_VIEWS.key?(params[:view]) ? params[:view] : "week"   # only the 4 real views
+
+    case @chart
+    when "bar"
+      @numbers = my_entries.insights(current_user, @view)
+      @max     = @view == "stars" ? 5 : [ @numbers.values.max.to_i, 1 ].max          # longest bar = 100%
+    when "line"
+      @weeks, trend = my_entries.weekly_trend(current_user)
+      @trend        = trend.sort_by { |_area, counts| -counts.sum }.first(4).to_h   # max 4 lines, so it stays readable
+      @hidden_lines = trend.size - @trend.size
+    when "donut"
+      @share = my_entries.bubble_counts(current_user)
+    when "scatter"
+      @points = my_entries.scatter_points(current_user)
+    when "table"
+      @all_numbers = Resource::INSIGHT_VIEWS.keys.index_with { |key| my_entries.insights(current_user, key) }
+    end
   end
 
   def show

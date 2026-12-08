@@ -4,7 +4,7 @@ class Resource < ApplicationRecord
   belongs_to :user
 
   # The 5 parts of life (the top 5 from my survey of 25 people).
-  ASSIGNMENTS = ["Family and friends", "Wellbeing", "Health", "Money", "Work"]
+  ASSIGNMENTS = [ "Family and friends", "Wellbeing", "Health", "Money", "Work" ]
 
   # Where each life area sits on the compass (degrees clockwise from North).
   COMPASS_ANGLES = { "Family and friends" => 60, "Wellbeing" => 120, "Health" => 180, "Money" => 240, "Work" => 300 }
@@ -12,12 +12,21 @@ class Resource < ApplicationRecord
   # 1 or 2 stars counts as a hard day
   LOW_STARS = 2
 
-  # The 4 ways to view your bubbles on the Insights page: key => [title, simple explanation]
+  # The 4 sets of numbers for the bar chart: key => [title, simple explanation]
   INSIGHT_VIEWS = {
-    "week"  => ["This week",     "How many entries you wrote in each bubble this week (Monday to today)."],
-    "all"   => ["All time",      "Every entry you've ever written in each bubble."],
-    "stars" => ["Average stars", "How your days went on average, out of 5 stars. 0 means no entries yet."],
-    "hard"  => ["Hard days",     "Entries where your words sounded low or you gave 1–2 stars, in the last 30 days."]
+    "week"  => [ "This week",     "How many entries you wrote in each bubble this week (Monday to today)." ],
+    "all"   => [ "All time",      "Every entry you've ever written in each bubble." ],
+    "stars" => [ "Average stars", "How your days went on average, out of 5 stars. 0 means no entries yet." ],
+    "hard"  => [ "Hard days",     "Entries where your words sounded low or you gave 1–2 stars, in the last 30 days." ]
+  }
+
+  # 🆕 The chart buttons on the Insights page: key => [button name, the question the chart answers]
+  CHART_TYPES = {
+    "bar"     => [ "Bar",     "How do my bubbles compare?" ],
+    "line"    => [ "Line",    "How has each bubble changed over the last 6 weeks?" ],
+    "donut"   => [ "Donut",   "What share of all my entries does each bubble have?" ],
+    "scatter" => [ "Scatter", "Do the bubbles I write about most also have my best days?" ],
+    "table"   => [ "Table",   "All the numbers, in one table." ]
   }
 
   # ---------- Rules ----------
@@ -61,7 +70,7 @@ class Resource < ApplicationRecord
 
   # What the words say about the day: "positive", "neutral" or "negative"
   def detect_mood
-    text = [name, reflection].compact_blank.join(". ")
+    text = [ name, reflection ].compact_blank.join(". ")
     self.class.mood_reader.sentiment(text).to_s
   end
 
@@ -104,9 +113,9 @@ class Resource < ApplicationRecord
     scope  = within ? where(created_at: within) : all
     counts = Hash.new(0)
     scope.group(:assignment, :tag).count.each do |(area, tag), number|
-      counts[[area, tag.to_s.downcase]] += number            # "Faith" and "faith" add up together
+      counts[[ area, tag.to_s.downcase ]] += number            # "Faith" and "faith" add up together
     end
-    user.my_areas.index_with { |area| counts[[area, user.label_for(area).downcase]] }
+    user.my_areas.index_with { |area| counts[[ area, user.label_for(area).downcase ]] }
   end
 
   # ---------- Care ----------
@@ -146,7 +155,7 @@ class Resource < ApplicationRecord
 
   # ---------- Insights ----------
 
-  # One number per CURRENT bubble (current names only), for the chosen view
+  # BAR / TABLE: one number per CURRENT bubble (current names only), for the chosen view
   def self.insights(user, view)
     case view
     when "week" then bubble_counts(user, within: Time.current.all_week)
@@ -156,6 +165,26 @@ class Resource < ApplicationRecord
     when "hard"
       user.my_areas.index_with { |area| where(assignment: area).tagged(user.label_for(area)).where(created_at: 30.days.ago..).concerning.count }
     end
+  end
+
+  # 🆕 LINE: entries per week for the last 6 weeks, one list per bubble (oldest week first)
+  def self.weekly_trend(user, weeks: 6)
+    starts = (0...weeks).map { |i| (weeks - 1 - i).weeks.ago.beginning_of_week }
+    rows   = where(created_at: starts.first..).pluck(:assignment, :tag, :created_at)
+    series = user.my_areas.index_with do |area|
+      label = user.label_for(area).downcase
+      starts.map do |start|
+        rows.count { |a, tag, at| a == area && tag.to_s.downcase == label && at >= start && at < start + 1.week }
+      end
+    end
+    [ starts, series ]
+  end
+
+  # 🆕 SCATTER: one point per bubble → [all-time entries, average stars]
+  def self.scatter_points(user)
+    totals = bubble_counts(user)
+    stars  = insights(user, "stars")
+    user.my_areas.index_with { |area| [ totals[area], stars[area] ] }
   end
 
   # Turns a web address word like "family-and-friends" back into "Family and friends".

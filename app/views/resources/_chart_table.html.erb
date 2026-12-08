@@ -1,0 +1,25 @@
+<%# CHART – TABLE: every number in one real table (best for screen readers) %>
+<p class="hint mb-3">Every number for your current bubbles.</p>
+<div class="table-responsive">
+  <table class="table data-table mb-0">
+    <caption class="visually-hidden">All the numbers for your bubbles</caption>
+    <thead>
+      <tr>
+        <th scope="col">Bubble</th>
+        <% Resource::INSIGHT_VIEWS.each_value do |(name, _)| %>
+          <th scope="col"><%= name %></th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% current_user.my_areas.each do |area| %>
+        <tr>
+          <th scope="row"><%= area_label(area) %></th>
+          <% Resource::INSIGHT_VIEWS.each_key do |key| %>
+            <td><%= @all_numbers[key][area] %><%= " of 5" if key == "stars" %></td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

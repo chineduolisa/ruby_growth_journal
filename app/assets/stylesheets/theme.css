@@ -500,3 +500,28 @@ summary:focus-visible { outline: 3px solid var(--focus); box-shadow: 0 0 0 6px v
   .bar-row   { grid-template-columns: 1fr auto; }
   .bar-track { grid-column: 1 / -1; }
 }
+
+/* ===== INSIGHTS CHARTS (SVG) – dark bubble colours on white, grey grid, all text passes contrast ===== */
+.chart-svg { display: block; width: 100%; max-width: 720px; height: auto; }
+.chart-ink { color: var(--area-ink); }                      /* each bubble draws in its own dark colour */
+.chart-svg text { font-family: inherit; font-size: 12px; fill: var(--ink); }
+.chart-svg .axis-title   { font-weight: 700; }
+.chart-svg .series-label { font-weight: 700; fill: currentColor; }
+.chart-svg .grid { stroke: #D6D2C8; stroke-width: 1; }
+
+/* Donut + its labels side by side (stacks on phones) */
+.donut-wrap  { display: flex; flex-wrap: wrap; align-items: center; gap: 2rem; }
+.donut       { width: 220px; height: 220px; }
+.donut-total { font-size: 34px; font-weight: 700; fill: var(--ink); }
+.donut-sub   { font-size: 13px; fill: var(--grey); }
+
+/* Keys under/beside charts: shape + line style + name */
+.chart-legend    { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+.chart-legend li { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--area-ink); }
+.legend-key      { width: 32px; height: 16px; flex: none; }
+
+.data-table th, .data-table td { padding: 0.45rem 0.7rem; }
+
+/* Scatter: dashed "okay day" line at 3 stars (teal, passes contrast) */
+.chart-svg .okay-line  { stroke: var(--teal); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.chart-svg .okay-label { fill: var(--teal); font-weight: 700; font-size: 11px; }

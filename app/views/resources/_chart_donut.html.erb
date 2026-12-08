@@ -1,0 +1,38 @@
+<%# CHART – DONUT: each bubble's share. Few slices, white gaps as borders, name + % next to each colour %>
+<% total = @share.values.sum %>
+<p class="hint mb-3">Each slice is a bubble's share of all your entries (current bubble names only).</p>
+
+<% if total.zero? %>
+  <p class="mb-0">Nothing to show yet. <%= link_to "Write an entry", new_resource_path %> and come back.</p>
+<% else %>
+  <% r = 90; circumference = 2 * Math::PI * r; offset = 0 %>
+  <div class="donut-wrap">
+    <svg viewBox="0 0 240 240" class="donut" role="img" aria-labelledby="donut-title donut-desc">
+      <title id="donut-title">Share of all your entries by bubble</title>
+      <desc id="donut-desc"><%= @share.map { |area, n| "#{area_label(area)} #{(n * 100.0 / total).round}%" }.join(", ") %></desc>
+      <g transform="rotate(-90 120 120)">
+        <% @share.each do |area, n| %>
+          <% next if n.zero? %>
+          <% length = n.to_f / total * circumference %>
+          <circle class="area-<%= area.parameterize %> chart-ink" cx="120" cy="120" r="<%= r %>"
+                  fill="none" stroke="currentColor" stroke-width="42"
+                  stroke-dasharray="<%= [length - 3, 0.5].max.round(2) %> <%= circumference.round(2) %>"
+                  stroke-dashoffset="<%= -offset.round(2) %>"/>
+          <% offset += length %>
+        <% end %>
+      </g>
+      <text x="120" y="118" text-anchor="middle" class="donut-total"><%= total %></text>
+      <text x="120" y="140" text-anchor="middle" class="donut-sub">entries</text>
+    </svg>
+
+    <%# Labels beside the chart: colour + shape + name + number + % %>
+    <ul class="chart-legend">
+      <% @share.each do |area, n| %>
+        <li class="area-<%= area.parameterize %>">
+          <svg class="legend-key" viewBox="0 0 16 16" aria-hidden="true"><%= chart_marker(chart_shape(area), 8, 8, size: 6) %></svg>
+          <%= area_label(area) %>: <%= n %> (<%= (n * 100.0 / total).round %>%)
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
