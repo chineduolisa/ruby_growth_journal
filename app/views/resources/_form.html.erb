@@ -11,6 +11,8 @@
   </div>
 <% end %>
 
+<%# Life areas for the dropdown: YOUR bubbles, shown with YOUR names (plus this entry's own area, if you've hidden it) %>
+<% area_options = Resource::ASSIGNMENTS.select { |area| current_user.my_areas.include?(area) || area == resource.assignment } %>
 
 <div class="white-box">
   <%= form_with(model: resource) do |form| %>
@@ -23,12 +25,12 @@
             aria: { describedby: "name-hint" } %>
     </div>
 
-      <%# Life area dropdown (required) %>
+    <%# Life area dropdown (required): shows your name, saves the original slot %>
     <div class="mb-3">
       <%= form.label :assignment, class: "form-label fw-bold" %>
       <p id="assignment-hint" class="hint mb-1">Which part of your life was this about?</p>
       <%= form.select :assignment,
-            Resource::ASSIGNMENTS,
+            area_options.map { |area| [area_label(area), area] },
             { prompt: "Choose a life area" },
             class: "form-select #{'is-invalid' if resource.errors[:assignment].any?}",
             aria: { describedby: "assignment-hint" } %>
@@ -48,7 +50,7 @@
       </div>
     </fieldset>
 
-     <%# "What happened today?" box (optional) %>
+    <%# "What happened today?" box (optional) %>
     <div class="mb-3">
       <%= form.label :reflection, class: "form-label fw-bold" %>
       <p id="reflection-hint" class="hint mb-1">A few lines about your day: what you did and how it moved you forward.</p>
@@ -61,7 +63,6 @@
       <p id="link-hint" class="hint mb-1">A web address that shows what you did. It must start with https://</p>
       <%= form.url_field :link, class: "form-control", aria: { describedby: "link-hint" } %>
     </div>
-
 
     <%# Save and Cancel buttons %>
     <div class="d-flex gap-2">

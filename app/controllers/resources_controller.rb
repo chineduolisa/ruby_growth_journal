@@ -3,20 +3,17 @@
 class ResourcesController < ApplicationController
   before_action :set_resource, only: [:show, :edit, :update, :destroy]
 
-
   # SECURITY: someone else's entry (or one that doesn't exist) looks exactly the same: "doesn't exist"
   rescue_from ActiveRecord::RecordNotFound do
     redirect_to root_path, alert: "That journal entry doesn't exist."
   end
 
-# Home: the compass + life area bubbles (my entries, my chosen areas only)
+  # 🆕 Home: the compass + life area bubbles (my chosen bubbles, counted under their CURRENT names)
   def index
-    areas      = current_user.my_areas
-    @compass   = my_entries.compass.slice(*areas)
+    @compass   = my_entries.bubble_counts(current_user, within: Time.current.all_week)
     @attention = Resource.needs_attention(@compass)
-    @totals    = my_entries.totals.slice(*areas)
+    @totals    = my_entries.bubble_counts(current_user)
   end
-
 
   # One life area page, e.g. /areas/money
   def area
@@ -25,24 +22,26 @@ class ResourcesController < ApplicationController
       redirect_to root_path, notice: "That life area doesn't exist"
       return
     end
-    @resources = my_entries.where(assignment: @area).order(created_at: :desc)
+    # 🆕 Only entries written under this bubble's CURRENT name (old names live in the Dash Diary)
+    @resources = my_entries.where(assignment: @area).tagged(current_user.label_for(@area)).order(created_at: :desc)
   end
 
-
-  # Dash Diary: all my entries, newest first
+  # 🆕 Dash Diary: ALL my entries (old and new), newest first, with one filter per tag (capitals ignored)
   def diary
+    @tags = my_entries.distinct.pluck(:tag, :assignment)
+                      .uniq    { |tag, _area| tag.to_s.downcase }   # "Faith" and "faith" = one button
+                      .sort_by { |tag, _area| tag.to_s.downcase }
+    @tag       = params[:tag].presence
     @resources = my_entries.order(created_at: :desc)
+    @resources = @resources.tagged(@tag) if @tag
   end
-
 
   def show
   end
 
-
   def new
     @resource = my_entries.new(assignment: params[:area])
   end
-
 
   def create
     @resource = my_entries.new(resource_params)   # owner is set automatically to ME
@@ -53,10 +52,8 @@ class ResourcesController < ApplicationController
     end
   end
 
-
   def edit
   end
-
 
   def update
     if @resource.update(resource_params)
@@ -66,27 +63,22 @@ class ResourcesController < ApplicationController
     end
   end
 
-
   def destroy
     @resource.destroy
     redirect_to root_path, notice: "Journal entry deleted", status: :see_other
   end
 
-
   private
-
 
   # Only the logged-in user's entries. EVERY page goes through this.
   def my_entries
     current_user.resources
   end
 
-
   # Looks for the entry ONLY among my entries. Someone else's ID → "doesn't exist".
   def set_resource
     @resource = my_entries.find(params[:id])
   end
-
 
   # Allowed form fields. user_id is NOT allowed, so nobody can hand an entry to someone else.
   def resource_params

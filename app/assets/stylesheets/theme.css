@@ -505,3 +505,9 @@ textarea:focus-visible,
 .bubble-settings { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
 .bubble-setting  { display: grid; grid-template-columns: 11rem 1fr auto; align-items: center; gap: 0.75rem; }
 @media (max-width: 576px) { .bubble-setting { grid-template-columns: 1fr; } }   /* stacks on phones */
+
+/* ===== DASH DIARY TAG FILTER (the chosen one gets a dark outline, not just a colour) ===== */
+.tag-filter { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tag-filter a { text-decoration: none; border: 2px solid transparent; }
+.tag-all { background: #FFFFFF; color: var(--ink); border-color: var(--grey) !important; }
+.tag-filter a[aria-current="page"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }

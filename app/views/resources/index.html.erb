@@ -1,18 +1,15 @@
 <%# VIEW – the home page %>
 <% content_for :title, "My journal – The Assignment" %>
 
-
 <div class="mb-3">
   <h1>My journal</h1>
   <p class="hint mb-0">Every entry is a step in your assignment.</p>
 </div>
 
-
 <%# The Purpose Compass %>
 <%= render "compass", compass: @compass, attention: @attention %>
 
-
-<%# Life area bubbles: one per area, in a line %>
+<%# Life area bubbles: one per area YOU chose, with YOUR names %>
 <section aria-labelledby="areas-heading">
   <h2 id="areas-heading" class="h4">Your life areas</h2>
   <p class="hint">Open a life area to see all of its entries.</p>
@@ -20,7 +17,7 @@
     <% @totals.each do |area, total| %>
       <li>
         <%= link_to area_path(area.parameterize), class: "area-bubble area-#{area.parameterize}" do %>
-          <span class="area-bubble-name"><%= area %></span>
+          <span class="area-bubble-name"><%= area_label(area) %></span>
           <span class="area-bubble-count"><%= pluralize(total, "entry") %></span>
         <% end %>
       </li>
