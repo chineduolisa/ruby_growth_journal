@@ -37,8 +37,15 @@
   </nav>
 <% end %>
 
-<%# The chosen chart (each one lives in its own partial: _chart_bar, _chart_donut, _chart_table) %>
+<%# The chosen chart %>
 <section class="white-box mt-3" aria-labelledby="chart-heading">
   <h2 id="chart-heading" class="h4 mb-1"><%= question %></h2>
-  <%= render "chart_#{@chart}" %>
+  <%# 🆕 SECURITY: each chart file is named exactly, never built from the web address (Brakeman: dynamic render path) %>
+  <% if @chart == "donut" %>
+    <%= render "chart_donut" %>
+  <% elsif @chart == "table" %>
+    <%= render "chart_table" %>
+  <% else %>
+    <%= render "chart_bar" %>
+  <% end %>
 </section>
