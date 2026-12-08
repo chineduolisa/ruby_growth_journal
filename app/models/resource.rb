@@ -227,4 +227,4 @@ class Resource < ApplicationRecord
       errors.add(:photo, "must be smaller than 10 MB")
     end
   end
-end 
+end
