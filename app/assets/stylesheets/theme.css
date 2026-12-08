@@ -525,3 +525,36 @@ summary:focus-visible { outline: 3px solid var(--focus); box-shadow: 0 0 0 6px v
 /* Scatter: dashed "okay day" line at 3 stars (teal, passes contrast) */
 .chart-svg .okay-line  { stroke: var(--teal); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .chart-svg .okay-label { fill: var(--teal); font-weight: 700; font-size: 11px; }
+
+/* ===== PHOTO ENTRIES ===== */
+/* "📝 Text" / "📷 Photo" label: teal on white (9.9:1) */
+.kind-badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: var(--teal-dark);
+  border: 2px solid var(--teal);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+/* Small preview on cards (cropped neatly) */
+.entry-thumb {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid #D6D2C8;
+}
+/* Big photo on the entry page (whole photo shown, never cropped) */
+.entry-photo {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #F1EEE6;
+}
+.entry-figure figcaption { font-size: 1.05rem; }

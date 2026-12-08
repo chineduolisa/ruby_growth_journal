@@ -7,8 +7,22 @@
       <%= resource.created_at.strftime("%-d %b %Y") %>
     </time>
   </div>
+
+  <%# Text or Photo · life area · stars · hard day %>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <%= render "kind", resource: resource %>
     <%= render "tag", area: resource.assignment, label: resource.tag %>
-  <%= render "stars", rating: resource.rating %>
+    <%= render "stars", rating: resource.rating %>
+    <% if resource.cause_for_concern? %>
+      <span class="hard-day"><span aria-hidden="true">💛</span> Hard day</span>
+    <% end %>
+  </div>
+
+  <%# Photo entries: a small preview (tap the card to see it big). Decorative here, as the title says what it is %>
+  <% if resource.photo_entry? && resource.photo.attached? %>
+    <%= image_tag resource.photo, alt: "", class: "entry-thumb mt-2" %>
+  <% end %>
+
   <% if resource.reflection.present? %>
     <p class="mt-2 mb-0"><%= truncate(resource.reflection, length: 160) %></p>
   <% end %>
