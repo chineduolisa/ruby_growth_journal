@@ -12,7 +12,6 @@
   --green: #00703C;       /* success */
 }
 
-
 /* ===== WHOLE PAGE ===== */
 body {
   background: var(--paper);
@@ -25,12 +24,9 @@ body {
   flex-direction: column;    /* keeps the footer at the bottom */
 }
 
-
 main { flex: 1; }
 
-
 h1, h2, h3 { color: var(--teal); font-weight: 700; }
-
 
 /* ===== KEYBOARD HIGHLIGHT (when you press Tab) ===== */
 a:focus-visible,
@@ -44,7 +40,6 @@ textarea:focus-visible,
   box-shadow: 0 0 0 6px var(--ink);
 }
 
-
 /* ===== SKIP LINK ===== */
 .skip-link {
   background: var(--focus);
@@ -53,14 +48,12 @@ textarea:focus-visible,
   font-weight: 700;
 }
 
-
 /* ===== TOP BAR (navbar) ===== */
 .top-bar {
   background: var(--teal);
   border-bottom: 4px solid var(--gold);
   padding: 0.75rem 0;
 }
-
 
 /* Logo button: logo + app name, takes you home */
 .logo-button {
@@ -75,18 +68,14 @@ textarea:focus-visible,
   padding: 0.25rem 0.5rem 0.25rem 0.25rem;
 }
 
-
 .logo-button:hover { color: var(--gold); }
-
 
 .logo {
   border-radius: 10px;
   transition: transform 0.2s ease;   /* smooth turn */
 }
 
-
 .logo-button:hover .logo { transform: rotate(-12deg) scale(1.05); }
-
 
 /* ===== BUTTONS ===== */
 .gold-button {
@@ -98,9 +87,7 @@ textarea:focus-visible,
   padding: 0.55rem 1.1rem;
 }
 
-
 .gold-button:hover { background: var(--gold-light); color: var(--teal-dark); }
-
 
 .teal-button {
   background: var(--teal);
@@ -111,9 +98,7 @@ textarea:focus-visible,
   padding: 0.55rem 1.1rem;
 }
 
-
 .teal-button:hover { background: var(--teal-dark); color: #FFFFFF; }
-
 
 /* ===== WHITE BOX (for forms, tables, the Compass) ===== */
 .white-box {
@@ -123,7 +108,6 @@ textarea:focus-visible,
   padding: 1.5rem;
 }
 
-
 /* ===== ERROR BOX: "There is a problem" ===== */
 .error-box {
   border: 5px solid var(--red);
@@ -132,10 +116,8 @@ textarea:focus-visible,
   margin-bottom: 1.5rem;
 }
 
-
 .error-box h2 { color: var(--ink); font-size: 1.4rem; }
 .error-box a { color: var(--red); font-weight: 700; }
-
 
 /* ===== BOTTOM BAR (footer) ===== */
 .bottom-bar {
@@ -146,17 +128,14 @@ textarea:focus-visible,
   margin-top: 3rem;
 }
 
-
 .quote {
   color: var(--gold);
   font-style: italic;
   margin: 0;
 }
 
-
 /* ===== SMALL GREY HELPER TEXT (passes contrast) ===== */
 .hint { color: var(--grey); }
-
 
 /* ===== SUCCESS BOX: "Journal entry saved" ===== */
 .success-box {
@@ -166,7 +145,6 @@ textarea:focus-visible,
   margin-bottom: 1.5rem;
   font-weight: 700;
 }
-
 
 /* ===== LIFE AREA TAGS (dark text on light colour: all pass contrast) ===== */
 .tag {
@@ -182,7 +160,6 @@ textarea:focus-visible,
 .tag-money              { background: #FFF2CC; color: #6B4E00; }
 .tag-work               { background: #EEE8F8; color: #4B2C82; }
 
-
 /* ===== PURPOSE COMPASS ===== */
 .compass {
   --size: min(400px, 86vw);         /* how big the compass is (shrinks on phones) */
@@ -191,7 +168,6 @@ textarea:focus-visible,
   height: var(--size);
   margin: 1rem auto;
 }
-
 
 /* Teal circle with a gold ring, like the logo */
 .compass-ring {
@@ -205,7 +181,6 @@ textarea:focus-visible,
   border: calc(var(--size) * 0.025) solid var(--gold);
 }
 
-
 /* The needle: the gold half points to the focus area */
 .compass-needle {
   position: absolute;
@@ -218,22 +193,18 @@ textarea:focus-visible,
   animation: needle-spin 1.6s ease-out;                    /* spins, then settles */
 }
 
-
 @keyframes needle-spin {
   from { transform: translate(-50%, -50%) rotate(calc(var(--needle) - 720deg)); }
   to   { transform: translate(-50%, -50%) rotate(var(--needle)); }
 }
-
 
 /* People who switch on "reduce motion" get no spin (accessibility) */
 @media (prefers-reduced-motion: reduce) {
   .compass-needle { animation: none; }
 }
 
-
 /* The bubbles sit in a circle around the ring */
 .compass-bubbles { list-style: none; margin: 0; padding: 0; }
-
 
 .bubble {
   position: absolute;
@@ -243,7 +214,6 @@ textarea:focus-visible,
   /* turn to the bubble's angle, move outwards, then turn back upright */
   transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(var(--size) * -0.37)) rotate(calc(-1 * var(--a)));
 }
-
 
 .bubble a {
   display: flex;
@@ -262,30 +232,24 @@ textarea:focus-visible,
   line-height: 1.2;
 }
 
-
 .bubble a:hover { background: var(--paper); }
 .bubble-name  { font-weight: 700; color: var(--teal); font-size: clamp(0.7rem, 2.6vw, 0.95rem); }
 .bubble-count { font-size: clamp(0.65rem, 2.2vw, 0.85rem); }
-
 
 /* North = New entry (gold) */
 .bubble-north a { background: var(--gold); border-color: var(--gold); }
 .bubble-north a:hover { background: var(--gold-light); }
 .bubble-north .bubble-name { color: var(--teal-dark); }
 
-
 /* 0 entries this week = Needs attention (dashed, grey) */
 .bubble-empty a { border-style: dashed; border-color: var(--grey); background: var(--paper); }
 .bubble-empty .bubble-name { color: var(--grey); }
 
-
 /* The area the needle points to: thicker, darker border */
 .bubble-focus a { border-width: 6px; border-color: var(--teal-dark); }
 
-
 /* The balance meter */
 .balance-bar { background: var(--teal); }
-
 
 /* ===== AREA COLOURS (same as the tags; dark text on light colour passes contrast) ===== */
 .area-family-and-friends { --area-bg: #FDE7E9; --area-ink: #8A1C2B; }
@@ -294,16 +258,13 @@ textarea:focus-visible,
 .area-money              { --area-bg: #FFF2CC; --area-ink: #6B4E00; }
 .area-work               { --area-bg: #EEE8F8; --area-ink: #4B2C82; }
 
-
 /* Compass bubbles: clearer, colour-coded */
 .bubble[class*="area-"] a { background: var(--area-bg); border: 3px solid var(--area-ink); }
 .bubble[class*="area-"] .bubble-name { color: var(--area-ink); }
 
-
 /* Areas that need attention (all ties): thick dashed border + a small label */
 .bubble.bubble-attention a { border-style: dashed; border-width: 5px; }
 .bubble-flag { font-size: clamp(0.6rem, 2vw, 0.75rem); font-weight: 700; color: var(--area-ink); }
-
 
 /* Life area bubble row */
 .area-row {
@@ -315,7 +276,6 @@ textarea:focus-visible,
   justify-content: center;
   gap: 1rem;
 }
-
 
 .area-bubble {
   display: flex;
@@ -335,25 +295,20 @@ textarea:focus-visible,
   transition: transform 0.15s ease;
 }
 
-
 .area-bubble:hover { transform: translateY(-3px); color: var(--area-ink); }
 .area-bubble-name  { font-weight: 700; }
 .area-bubble-count { font-size: 0.85rem; }
-
 
 /* No movement for people who reduce motion */
 @media (prefers-reduced-motion: reduce) {
   .area-bubble { transition: none; }
 }
 
-
 /* Lists of entry cards (area pages + Dash Diary) */
 .entry-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
 
-
 /* ===== STAR RATING ===== */
 .stars { display: flex; align-items: center; gap: 0.25rem; }
-
 
 /* Each star: grey until chosen (passes contrast on white) */
 .stars label {
@@ -363,7 +318,6 @@ textarea:focus-visible,
   cursor: pointer;
 }
 
-
 /* Keyboard users see which star they're on */
 .stars input:focus-visible + label {
   outline: 3px solid var(--focus);
@@ -371,14 +325,12 @@ textarea:focus-visible,
   border-radius: 4px;
 }
 
-
 /* Light up every star up to the one chosen */
 .stars:has(#rating_1:checked) label:nth-of-type(-n+1),
 .stars:has(#rating_2:checked) label:nth-of-type(-n+2),
 .stars:has(#rating_3:checked) label:nth-of-type(-n+3),
 .stars:has(#rating_4:checked) label:nth-of-type(-n+4),
 .stars:has(#rating_5:checked) label:nth-of-type(-n+5) { color: #B7791F; }
-
 
 /* Say the rating in words too, so colour isn't the only clue */
 .stars:has(#rating_1:checked)::after { content: "1 out of 5"; }
@@ -388,12 +340,10 @@ textarea:focus-visible,
 .stars:has(#rating_5:checked)::after { content: "5 out of 5"; }
 .stars::after { margin-left: 0.5rem; font-weight: 700; color: var(--grey); }
 
-
 /* Stars shown on entries */
 .star-display { font-size: 1.2rem; margin-left: 0.25rem; }
 .star-on  { color: #B7791F; }
 .star-off { color: #8A8F8E; }
-
 
 /* ===== BUBBLE TEXT: the same size in every bubble ===== */
 /* Compass bubbles (North + all 5 life areas): one consistent size */
@@ -401,20 +351,16 @@ textarea:focus-visible,
 .bubble .bubble-count { font-size: clamp(0.52rem, 1.7vw, 0.68rem); }
 .bubble .bubble-flag  { font-size: clamp(0.52rem, 1.7vw, 0.68rem); font-weight: 700; }
 
-
 /* Even spacing inside every compass bubble */
 .bubble a { padding: 0.6rem; line-height: 1.2; gap: 0.15rem; }
-
 
 /* Life area row bubbles: one consistent size too */
 .area-bubble-name  { font-size: 0.88rem; font-weight: 700; letter-spacing: 0.01em; }
 .area-bubble-count { font-size: 0.8rem; }
 
-
 /* ===== BUBBLES GROW SLIGHTLY WHEN HOVERED, FOCUSED OR CLICKED ===== */
 .bubble a,
 .area-bubble { transition: transform 0.15s ease; }
-
 
 /* Mouse over, or keyboard focus: grow a little */
 .bubble a:hover,
@@ -422,18 +368,15 @@ textarea:focus-visible,
 .area-bubble:hover,
 .area-bubble:focus-visible { transform: scale(1.08); }
 
-
 /* While clicking: grow a bit more */
 .bubble a:active,
 .area-bubble:active { transform: scale(1.12); }
-
 
 /* Reduced motion: still grows, but instantly (no animation) */
 @media (prefers-reduced-motion: reduce) {
   .bubble a,
   .area-bubble { transition: none; }
 }
-
 
 /* ===== MY MESSAGE IN THE TOP BAR (gold on teal passes contrast: 5.3:1) ===== */
 .top-quote {
@@ -443,10 +386,8 @@ textarea:focus-visible,
   text-align: center;
 }
 
-
 /* ===== "Hello, [name]" in the top bar (white on teal passes contrast) ===== */
 .hello-user { color: #FFFFFF; font-weight: 700; }
-
 
 /* ===== ACCESSIBLE CARDS: whole card clickable, one link, clear focus ring ===== */
 .entry-card {
@@ -469,11 +410,9 @@ textarea:focus-visible,
   .entry-card:hover { transform: none; }
 }
 
-
 /* ===== COMPASS NEEDLE FOLLOWS THE BUBBLE YOU HOVER OR TAB TO ===== */
-/* Default = the area that needs attention (later: the user's focal point) */
+/* Default = your focal point (or the area that needs attention) */
 .compass-needle { transition: transform 0.5s ease; }   /* smooth swing */
-
 
 .compass:has(.bubble-north a:hover, .bubble-north a:focus-visible) .compass-needle { --needle: 0deg; }
 .compass:has(.area-family-and-friends a:hover, .area-family-and-friends a:focus-visible) .compass-needle { --needle: 60deg; }
@@ -482,12 +421,10 @@ textarea:focus-visible,
 .compass:has(.area-money a:hover, .area-money a:focus-visible) .compass-needle { --needle: 240deg; }
 .compass:has(.area-work a:hover, .area-work a:focus-visible) .compass-needle { --needle: 300deg; }
 
-
 /* Reduced motion: the needle jumps instead of swinging */
 @media (prefers-reduced-motion: reduce) {
   .compass-needle { transition: none; }
 }
-
 
 /* ===== LONG TITLES WRAP INSIDE THEIR BOX (BUG-01 fix) ===== */
 .entry-card h2,
@@ -506,8 +443,26 @@ textarea:focus-visible,
 .bubble-setting  { display: grid; grid-template-columns: 11rem 1fr auto; align-items: center; gap: 0.75rem; }
 @media (max-width: 576px) { .bubble-setting { grid-template-columns: 1fr; } }   /* stacks on phones */
 
-/* ===== DASH DIARY TAG FILTER (the chosen one gets a dark outline, not just a colour) ===== */
-.tag-filter { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.tag-filter a { text-decoration: none; border: 2px solid transparent; }
+/* ===== DASH DIARY TAG FILTER (wraps onto new lines, never runs off the page) ===== */
+.tag-filter {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;          /* too many tags? start a new line */
+  gap: 0.5rem;
+  max-width: 100%;          /* never wider than the page */
+}
+.tag-filter li { max-width: 100%; }
+.tag-filter a {
+  display: inline-block;
+  max-width: 100%;
+  white-space: nowrap;      /* keep each tag on one line… */
+  overflow: hidden;
+  text-overflow: ellipsis;  /* …and shorten a very long name with "…" */
+  text-decoration: none;
+  border: 2px solid transparent;
+}
 .tag-all { background: #FFFFFF; color: var(--ink); border-color: var(--grey) !important; }
+/* The chosen filter gets a dark outline, so it's not shown by colour alone */
 .tag-filter a[aria-current="page"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }

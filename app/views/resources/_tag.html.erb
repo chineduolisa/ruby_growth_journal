@@ -1,2 +1,5 @@
-<%# VIEW – a coloured life area tag. Shows the name the entry was written under (or your current name) %>
-<span class="tag tag-<%= area.parameterize %>"><%= local_assigns[:label].presence || area_label(area) %></span>
+<%# VIEW – a coloured life area tag. Shows the name the entry was written under (or your current name).
+    Very old entries with no life area simply show no tag (BUG-02 fix). %>
+<% if area.present? %>
+  <span class="tag tag-<%= area.parameterize %>"><%= local_assigns[:label].presence || area_label(area) %></span>
+<% end %>

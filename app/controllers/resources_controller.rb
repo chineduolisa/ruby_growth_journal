@@ -8,7 +8,7 @@ class ResourcesController < ApplicationController
     redirect_to root_path, alert: "That journal entry doesn't exist."
   end
 
-  # 🆕 Home: the compass + life area bubbles (my chosen bubbles, counted under their CURRENT names)
+  # Home: the compass + life area bubbles (my chosen bubbles, counted under their CURRENT names)
   def index
     @compass   = my_entries.bubble_counts(current_user, within: Time.current.all_week)
     @attention = Resource.needs_attention(@compass)
@@ -22,14 +22,15 @@ class ResourcesController < ApplicationController
       redirect_to root_path, notice: "That life area doesn't exist"
       return
     end
-    # 🆕 Only entries written under this bubble's CURRENT name (old names live in the Dash Diary)
+    # Only entries written under this bubble's CURRENT name (old names live in the Dash Diary)
     @resources = my_entries.where(assignment: @area).tagged(current_user.label_for(@area)).order(created_at: :desc)
   end
 
-  # 🆕 Dash Diary: ALL my entries (old and new), newest first, with one filter per tag (capitals ignored)
+  # Dash Diary: ALL my entries (old and new), newest first, with one filter per tag (capitals ignored)
   def diary
     @tags = my_entries.distinct.pluck(:tag, :assignment)
-                      .uniq    { |tag, _area| tag.to_s.downcase }   # "Faith" and "faith" = one button
+                      .reject  { |tag, area| tag.blank? || area.blank? }   # BUG-02 fix: skip very old entries with no life area
+                      .uniq    { |tag, _area| tag.to_s.downcase }          # "Faith" and "faith" = one button
                       .sort_by { |tag, _area| tag.to_s.downcase }
     @tag       = params[:tag].presence
     @resources = my_entries.order(created_at: :desc)
