@@ -1,24 +1,30 @@
-# README
+# The Assignment
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+> "Every person has an assignment attached to their life."
 
-Things you may want to cover:
+A purpose journal built with Ruby on Rails for the Solirius Graduate Academy.
 
-* Ruby version
+**Live app:** https://the-assignment.onrender.com
+**Demo login:** demo@theassignment.app / Compass2026!
 
-* System dependencies
+## What it does
+- Purpose Compass: 5 life-area bubbles; the needle points to your focal point
+- Journal entries (text or photo) with star ratings and life-area tags
+- Dash Diary: entries grouped by week, with search and tag filters
+- Insights: bar chart, donut chart and table
+- Gentle "hard day" check-ins and support signposting
+- Settings: choose, rename and reset your bubbles
 
-* Configuration
+## Built with
+Rails 8.1 · Ruby 3.3 · PostgreSQL · Bootstrap 5 · Devise · sentimental · active_storage_db · Render
 
-* Database creation
+## Security
+Login required · private entries per user (IDOR blocked) · account lockout · session timeout · HTTPS
 
-* Database initialization
+## Testing
+10-test plan (manual + accessibility) · Playwright (Test 5) · RuboCop · Brakeman · CI on GitHub Actions
 
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+## Run it locally
+bundle install
+bin/rails db:prepare db:seed
+bin/rails server
