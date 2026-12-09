@@ -1,0 +1,5 @@
+#!/usr/bin/env ruby
+
+# Lets you run "bin/importmap audit" to check JavaScript packages for security issues
+require_relative "../config/application"
+require "importmap/commands"

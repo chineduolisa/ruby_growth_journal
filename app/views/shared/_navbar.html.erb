@@ -1,29 +1,27 @@
 <%# VIEW – top bar: logo (takes you home), my message, and the account buttons %>
 <nav class="top-bar" aria-label="Main">
-  <div class="container d-flex justify-content-between align-items-center gap-3">
+  <div class="container top-bar-inner">
     <%# Logo button: takes you to the home page %>
     <%= link_to root_path, class: "logo-button", aria: { label: "The Assignment, go to home page" } do %>
       <%= image_tag "/logo.svg", alt: "", width: 44, height: 44, class: "logo" %>
       <span>The Assignment</span>
     <% end %>
 
-
     <%# My message (big screens) %>
     <p class="top-quote mb-0 d-none d-lg-block">"Every person has an assignment attached to their life."</p>
 
-
-    <%# Only when logged in: Hello, name + New entry + Log out %>
+    <%# Only when logged in: Hello, name + New entry + Settings + Log out %>
+    <%# BUG-03 fix: this group can wrap onto new lines, so no button goes off a phone screen %>
     <% if user_signed_in? %>
-      <div class="d-flex align-items-center gap-3">
+      <div class="top-actions">
         <span class="hello-user">Hello, <%= current_user.name %></span>
         <%= link_to "New journal entry", new_resource_path, class: "btn gold-button" %>
-         <%= link_to "Settings", edit_settings_path, class: "btn btn-outline-light btn-sm" %>
+        <%= link_to "Settings", edit_settings_path, class: "btn btn-outline-light btn-sm" %>
         <%= button_to "Log out", destroy_user_session_path, method: :delete,
                       class: "btn btn-outline-light btn-sm", form: { class: "m-0" } %>
       </div>
     <% end %>
   </div>
-
 
   <%# My message (small screens: underneath) %>
   <div class="container d-lg-none">

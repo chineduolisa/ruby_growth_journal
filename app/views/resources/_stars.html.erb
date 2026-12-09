@@ -1,6 +1,8 @@
-<%# VIEW – shows a rating as stars, e.g. ★★★☆☆ %>
+<%# VIEW – the stars on an entry %>
+<%# Screen readers hear "4 out of 5 stars" instead of "black star, black star…" %>
 <% if rating.present? %>
-  <span class="star-display" aria-label="<%= rating %> out of 5 stars" role="img">
-    <% 1.upto(5) do |n| %><span class="<%= n <= rating ? 'star-on' : 'star-off' %>">★</span><% end %>
+  <span class="star-display">
+    <span aria-hidden="true"><% 5.times do |i| %><span class="<%= i < rating.to_i ? 'star-on' : 'star-off' %>"><%= i < rating.to_i ? "★" : "☆" %></span><% end %></span>
+    <span class="visually-hidden"><%= rating %> out of 5 stars</span>
   </span>
 <% end %>
