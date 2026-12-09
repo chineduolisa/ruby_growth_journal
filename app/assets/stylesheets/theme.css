@@ -591,3 +591,11 @@ a:hover { color: #08365A; }
   .bubble .bubble-flag  { font-size: 0.6rem; }
   .bubble a { padding: 0.3rem; }
 }
+
+/* ===== PHONES: slightly smaller bubble text so long names like "Family and friends" fit (laptops keep the bigger text) ===== */
+@media (max-width: 576px) {
+  .bubble .bubble-name  { font-size: 0.66rem; }
+  .bubble .bubble-count,
+  .bubble .bubble-flag  { font-size: 0.6rem; }
+  .bubble a { padding: 0.3rem; }
+}
