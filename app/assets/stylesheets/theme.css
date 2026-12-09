@@ -162,7 +162,7 @@ textarea:focus-visible,
 
 /* ===== PURPOSE COMPASS ===== */
 .compass {
-  --size: min(400px, 86vw);         /* how big the compass is (shrinks on phones) */
+  --size: min(460px, 88vw);         /* how big the compass is (shrinks on phones). Bigger so bubble text can be bigger */
   position: relative;
   width: var(--size);
   height: var(--size);
@@ -330,7 +330,7 @@ textarea:focus-visible,
 .stars:has(#rating_2:checked) label:nth-of-type(-n+2),
 .stars:has(#rating_3:checked) label:nth-of-type(-n+3),
 .stars:has(#rating_4:checked) label:nth-of-type(-n+4),
-.stars:has(#rating_5:checked) label:nth-of-type(-n+5) { color: #B7791F; }
+.stars:has(#rating_5:checked) label:nth-of-type(-n+5) { color: #8A5A00; }   /* deep gold: 5.9:1 on white */
 
 /* Say the rating in words too, so colour isn't the only clue */
 .stars:has(#rating_1:checked)::after { content: "1 out of 5"; }
@@ -342,8 +342,8 @@ textarea:focus-visible,
 
 /* Stars shown on entries */
 .star-display { font-size: 1.2rem; margin-left: 0.25rem; }
-.star-on  { color: #B7791F; }
-.star-off { color: #8A8F8E; }
+.star-on  { color: #8A5A00; }   /* deep gold: 5.9:1 on white (was too pale) */
+.star-off { color: #636A68; }   /* dark grey: 5.5:1 on white (was too pale) */
 
 /* ===== BUBBLE TEXT: the same size in every bubble ===== */
 /* Compass bubbles (North + all 5 life areas): one consistent size */
@@ -573,3 +573,13 @@ a:hover { color: #08365A; }
   .hello-user  { width: 100%; }                /* "Hello, name" on its own line */
   .top-actions .btn { white-space: nowrap; }   /* each button stays on one line */
 }
+
+/* ===== WAVE FIX: bubble text big enough to read (WAVE flagged "very small text") ===== */
+/* Full size on laptops; only shrinks a little on very small phones */
+.bubble .bubble-name  { font-size: clamp(0.72rem, 2.4vw, 0.9rem); }
+.bubble .bubble-count,
+.bubble .bubble-flag  { font-size: clamp(0.68rem, 2.2vw, 0.82rem); }
+.bubble a { padding: 0.5rem; }
+
+/* ===== Small headings that should look like normal bold text ===== */
+.label-heading { font-size: 1.0625rem; color: var(--ink); margin: 0; }

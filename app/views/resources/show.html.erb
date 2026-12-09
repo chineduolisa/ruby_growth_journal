@@ -6,7 +6,8 @@
 
     <div class="white-box">
       <%# When it was written %>
-      <p class="hint mb-1">Written on <%= @resource.created_at.strftime("%-d %B %Y") %></p>
+      <%# A real (small) heading, so screen readers can jump to it %>
+      <h2 class="label-heading fw-bold mb-1"><span aria-hidden="true">💛</span> It sounds like today was hard.</h2>
       <%# Text or Photo + the life area it was written under %>
       <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
         <%= render "kind", resource: @resource %>

@@ -10,7 +10,8 @@
   <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
     <div>
       <h2 id="compass-heading" class="h4 mb-1">Your Purpose Compass</h2>
-      <p class="hint mb-0">This week. Dashed bubbles need the most attention.</p>
+        <%# A real (small) heading, so screen readers can jump to it %>
+  <h3 class="label-heading fw-bold mb-1 mt-3">Balance this week: <%= visited %> of <%= total %> life areas</h3>
     </div>
     <div class="d-flex gap-2">
       <%# Insights button: chart icon (decoration only) + the word, so it's clear to everyone %>
