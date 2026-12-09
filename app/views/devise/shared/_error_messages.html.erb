@@ -1,10 +1,12 @@
-<%# VIEW – "There is a problem" box for login and sign-up forms (matches the journal form) %>
+<%# VIEW – "There is a problem" box for the login/sign-up pages %>
+<%# Same pattern as the journal form: errors in FORM ORDER, and each one LINKS to its box %>
 <% if resource.errors.any? %>
   <div class="error-box" role="alert">
     <h2>There is a problem</h2>
     <ul class="mb-0">
-      <% resource.errors.full_messages.each do |message| %>
-        <li><%= message %></li>
+      <% order = %i[name email password password_confirmation current_password] %>
+      <% resource.errors.sort_by { |error| order.index(error.attribute) || 99 }.each do |error| %>
+        <li><%= link_to error.full_message, "##{resource_name}_#{error.attribute}" %></li>
       <% end %>
     </ul>
   </div>
