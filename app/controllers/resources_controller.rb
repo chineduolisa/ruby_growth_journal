@@ -21,7 +21,8 @@ class ResourcesController < ApplicationController
   def area
     @area = Resource.area_from_slug(params[:slug])
     if @area.nil?
-      redirect_to root_path, notice: "That life area doesn't exist"
+      # BUG-04 fix: this is an error, so it shows in the RED box (alert), not the green "success" box
+      redirect_to root_path, alert: "That life area doesn't exist."
       return
     end
     # Only entries written under this bubble's CURRENT name (old names live in the Dash Diary).
