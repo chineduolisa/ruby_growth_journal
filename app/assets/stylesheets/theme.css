@@ -583,3 +583,11 @@ a:hover { color: #08365A; }
 
 /* ===== Small headings that should look like normal bold text ===== */
 .label-heading { font-size: 1.0625rem; color: var(--ink); margin: 0; }
+
+/* ===== PHONES: slightly smaller bubble text so long names like "Family and friends" fit (laptops keep the bigger text) ===== */
+@media (max-width: 576px) {
+  .bubble .bubble-name  { font-size: 0.66rem; }
+  .bubble .bubble-count,
+  .bubble .bubble-flag  { font-size: 0.6rem; }
+  .bubble a { padding: 0.3rem; }
+}
