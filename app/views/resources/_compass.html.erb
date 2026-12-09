@@ -13,7 +13,7 @@
       <p class="hint mb-0">This week. Dashed bubbles need the most attention.</p>
     </div>
     <div class="d-flex gap-2">
-      <%# 🆕 Insights button: chart icon (decoration only) + the word, so it's clear to everyone %>
+      <%# Insights button: chart icon (decoration only) + the word, so it's clear to everyone %>
       <%= link_to insights_path, class: "btn btn-outline-secondary btn-sm" do %>
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="me-1">
           <rect x="1" y="9" width="3" height="6"/><rect x="6.5" y="5" width="3" height="10"/><rect x="12" y="1" width="3" height="14"/>
@@ -33,34 +33,35 @@
     <% end %>
   </p>
 
-  <div class="compass" style="--needle: <%= Resource::COMPASS_ANGLES[pointer] %>deg;">
+  <div class="compass" style="--needle: <%= Resource::COMPASS_ANGLES[pointer] || 0 %>deg;">
     <%# Pictures only, so screen readers skip them %>
     <div class="compass-ring" aria-hidden="true"></div>
     <div class="compass-needle" aria-hidden="true"></div>
 
     <ul class="compass-bubbles" aria-label="Life areas this week">
-      <%# North is always New entry %>
+      <%# North is always New entry. Screen readers just hear "New entry" %>
       <li class="bubble bubble-north" style="--a: 0deg;">
         <%= link_to new_resource_path do %>
           <span class="bubble-name">New entry</span>
-          <span class="bubble-count">North</span>
+          <span class="bubble-count" aria-hidden="true">North</span>
         <% end %>
       </li>
 
       <%# One colour-coded bubble per life area you chose, with your name for it %>
+      <%# Screen readers hear e.g. "Work, 2 entries this week, needs attention" (the hidden commas add pauses) %>
       <% compass.each do |area, count| %>
         <% needs    = attention.include?(area) %>
         <% is_focal = (area == focal) %>
         <li class="bubble area-<%= area.parameterize %> <%= 'bubble-attention' if needs %> <%= 'bubble-focal' if is_focal %>"
             style="--a: <%= Resource::COMPASS_ANGLES[area] %>deg;">
           <%= link_to area_path(area.parameterize) do %>
-            <span class="bubble-name"><%= area_label(area) %></span>
+            <span class="bubble-name"><%= area_label(area) %><span class="visually-hidden">,</span></span>
             <span class="bubble-count"><%= pluralize(count, "entry") %><span class="visually-hidden"> this week</span></span>
             <% if is_focal %>
-              <span class="bubble-flag"><span aria-hidden="true">★</span> Focal point</span>
+              <span class="bubble-flag"><span class="visually-hidden">, </span><span aria-hidden="true">★</span> Focal point</span>
               <% if needs %><span class="visually-hidden">, needs attention</span><% end %>
             <% elsif needs %>
-              <span class="bubble-flag">Needs attention</span>
+              <span class="bubble-flag"><span class="visually-hidden">, </span>Needs attention</span>
             <% end %>
           <% end %>
         </li>
@@ -71,12 +72,16 @@
   <%# Simple balance meter: how many of YOUR areas you wrote about this week %>
   <p class="fw-bold mb-1 mt-3">Balance this week: <%= visited %> of <%= total %> life areas</p>
   <div class="progress" role="progressbar" aria-label="Balance this week"
-       aria-valuenow="<%= visited %>" aria-valuemin="0" aria-valuemax="<%= total %>">
-    <div class="progress-bar balance-bar" style="width: <%= visited * 100 / total %>%"></div>
+       aria-valuenow="<%= visited %>" aria-valuemin="0" aria-valuemax="<%= total %>"
+       aria-valuetext="<%= visited %> of <%= total %> life areas">
+    <div class="progress-bar balance-bar" style="width: <%= total.zero? ? 0 : visited * 100 / total %>%"></div>
   </div>
 
-  <p class="mt-3 mb-0">
-    Needs attention: <strong><%= attention.map { |area| area_label(area) }.to_sentence %></strong>.
-    <%= link_to "Write a #{area_label(focus)} entry", new_resource_path(area: focus) %>
-  </p>
+  <%# Only show this line when something needs attention %>
+  <% if focus %>
+    <p class="mt-3 mb-0">
+      Needs attention: <strong><%= attention.map { |area| area_label(area) }.to_sentence %></strong>.
+      <%= link_to "Write a #{area_label(focus)} entry", new_resource_path(area: focus) %>
+    </p>
+  <% end %>
 </section>

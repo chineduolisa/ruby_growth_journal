@@ -427,6 +427,7 @@ textarea:focus-visible,
 }
 
 /* ===== LONG TITLES WRAP INSIDE THEIR BOX (BUG-01 fix) ===== */
+.entry-card h2,
 .entry-card h3,
 .white-box h1 {
   overflow-wrap: anywhere;   /* break long words instead of spilling out */

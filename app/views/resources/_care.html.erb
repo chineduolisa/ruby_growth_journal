@@ -7,7 +7,9 @@
     <p class="mb-2">That's a lot to carry, and you don't have to carry it alone. Talking to someone you trust can really help.</p>
     <p class="mb-0">
       If you'd like to talk to someone now, <strong>Samaritans</strong> are free to call, day or night, on
-      <a href="tel:116123">116 123</a>. If you're in danger right now, call <a href="tel:999">999</a>.
+      <%# aria-label: screen readers read the number digit by digit %>
+      <a href="tel:116123" aria-label="Call Samaritans on 1 1 6, 1 2 3">116 123</a>.
+      If you're in danger right now, call <a href="tel:999" aria-label="Call 9 9 9">999</a>.
     </p>
   </section>
 <% end %>
@@ -20,8 +22,8 @@
     <ul class="care-list mb-0">
       <% care.each do |item| %>
         <li>
-          <span class="tag tag-<%= item[:area].parameterize %>"><%= area_label(item[:area]) %></span>
-          <span><%= item[:reason] %></span>
+          <span class="tag tag-<%= item[:area].parameterize %>"><%= area_label(item[:area]) %></span><span class="visually-hidden">:</span>
+          <span><%= item[:reason] %></span><span class="visually-hidden">.</span>
           <span><strong>Next step:</strong> <%= item[:step] %></span>
           <%= link_to "Write a #{area_label(item[:area])} entry", new_resource_path(area: item[:area]) %>
         </li>
